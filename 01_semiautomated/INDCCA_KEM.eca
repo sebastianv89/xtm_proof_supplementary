@@ -1,0 +1,100 @@
+(* TODO: use built-in KEM *)
+
+require import AllCore Distr.
+
+type pkey, skey, key, ctxt.
+
+op [lossless full uniform] dkey: key distr.
+
+module type KEM = {
+  proc keygen(): pkey * skey
+  proc encaps(pk: pkey): ctxt * key
+  proc decaps(sk: skey, c: ctxt): key option
+}.
+
+(* Correctness *)
+
+module Correctness (K: KEM) = {
+  proc run(): bool = {
+    var pk, sk, ek, dk, c;
+    (pk, sk) <@ K.keygen();
+    (c, ek) <@ K.encaps(pk);
+    dk <@ K.decaps(sk, c);
+    return dk = Some ek;
+  }
+}.
+
+(* The correctness of KEM K is defined as
+     Pr[Correctness(K) @ &m : res]
+*)
+
+(* INDistinguishability under Chosen Ciphertext Attacks *)
+
+module type INDCCA_Oracles = {
+  proc decaps(c: ctxt): key option
+}.
+
+module type INDCCA_Adv (O: INDCCA_Oracles) = {
+  proc distinguish(pk: pkey, k: key, c: ctxt): bool
+}.
+
+(* Real and Random INDCCA KEM experiments use the same oracles. *)
+module INDCCA_Oracles_default (K: KEM) = {
+  var sk: skey
+  var c_star: ctxt
+
+  proc init(sk_init: skey, c: ctxt): unit = {
+    sk <- sk_init;
+    c_star <- c;
+  }
+
+  proc decaps(c: ctxt): key option = {
+    var k: key option;
+    k <- None;
+    if (c <> c_star) {
+      k <@ K.decaps(sk, c);
+    }
+    return k;
+  }
+}.
+
+module INDCCA_Real (K: KEM) (A: INDCCA_Adv) = {
+  module O = INDCCA_Oracles_default(K)
+
+  proc run(): bool = {
+    var pk: pkey;
+    var sk: skey;
+    var k: key;
+    var c: ctxt;
+    var b: bool;
+
+    (pk, sk) <@ K.keygen();
+    (c, k) <@ K.encaps(pk);
+    O.init(sk, c);
+    b <@ A(O).distinguish(pk, k, c);
+    return b;
+  }
+}.
+
+module INDCCA_Random (K: KEM) (A: INDCCA_Adv) = {
+  module O = INDCCA_Oracles_default(K)
+
+  proc run(): bool = {
+    var pk: pkey;
+    var sk: skey;
+    var k, k': key;
+    var c: ctxt;
+    var b: bool;
+
+    (pk, sk) <@ K.keygen();
+    (c, k) <@ K.encaps(pk);
+    k' <$ dkey;
+    O.init(sk, c);
+    b <@ A(O).distinguish(pk, k', c);
+    return b;
+  }
+}.
+
+(* The INDCCA advantage of adverasary A against KEM K is defined as
+     `|Pr[INDCCA_Real(K, A) @ &m : res] - Pr[INDCCA_Random(K, A) @ &m : res]|`
+*)

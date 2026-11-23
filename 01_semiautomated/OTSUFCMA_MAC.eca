@@ -1,0 +1,238 @@
+(* TODO: use builtin MAC *)
+
+(* TODO: take a look at the NRCPA tutorial, they define a single
+   experiment that differs only in the used oracle. *)
+
+(* TODO: create a multi-verification version *)
+
+(* The security notion is "One-Time Strong existential UnForgeability
+against Chosen-Message Attacks" (OTSUFCMA), for which unconditionally
+secure MACs exist, ie. ones that achieve information theoretical
+security. *)
+
+type key, msg, tag.
+
+module type MAC = {
+  proc keygen(): key
+  proc auth(k: key, m: msg): tag
+  proc verify(k: key, m: msg, t: tag): bool
+}.
+
+module type OTSUFCMA_Oracles = {
+  proc init(): unit
+  proc generate(m: msg): tag option
+  proc verify(m: msg, t: tag): bool
+}.
+
+module OTSUFCMA_Oracles_real (M: MAC): OTSUFCMA_Oracles = {
+  var generated: bool
+  var k: key
+  var m_star: msg
+  var t_star: tag
+  
+  proc init(): unit = {
+    generated <- false;
+  }
+
+  proc generate(m: msg): tag option = {
+    var t: tag option;
+    t <- None;
+    if (!generated) {
+      k <@ M.keygen();
+      m_star <- m;
+      t_star <@ M.auth(k, m);
+      t <- Some t_star;
+    }
+    return t;
+  }
+
+  proc verify(m: msg, t: tag): bool = {
+    var b: bool;
+    b <@ M.verify(k, m, t);
+    return b;
+  }
+}.
+
+module OTSUFCMA_Oracles_ideal (M: MAC): OTSUFCMA_Oracles = {
+  var generated : bool
+  var m_star: msg
+  var t_star: tag
+  
+  proc init(): unit = {
+    generated <- false;
+  }
+
+  proc generate(m: msg): tag option = {
+    var k: key;
+    var t: tag option;
+    t <- None;
+    if (!generated) {
+      k <@ M.keygen();
+      m_star <- m;
+      t_star <@ M.auth(k, m);
+      t <- Some t_star;
+    }
+    return t;
+  }
+
+  proc verify(m: msg, t: tag): bool = {
+    return m = m_star /\ t = t_star;
+  }
+}.
+
+module type OTSUFCMA_Adv (O: OTSUFCMA_Oracles) = {
+  proc generate(): msg
+  proc forge(m: msg): msg * tag
+}.
+
+module OTSUFCMA_Real (M: MAC) (A: OTSUFCMA_Adv) = {
+  module O = OTSUFCMA_Oracles_real(M)
+  module AO = A(O)
+
+  proc run(): bool = {
+    var k: key;
+    var m: msg;
+    var t: tag;
+    var b: bool;
+
+    O.init();
+    m <@ AO.generate();
+    (m, t) <@ AO.forge(m);
+    b <@ O.verify(m, t);
+    return b;
+  }
+}.
+
+module OTSUFCMA_Ideal(M: MAC) (A: OTSUFCMA_Adv) = {
+  module O = OTSUFCMA_Oracles_ideal(M)
+  module AO = A(O)
+
+  proc run(): bool = {
+    var k: key;
+    var m: msg;
+    var t: tag;
+    var b: bool;
+
+    O.init();
+    m <@ AO.generate();
+    (m, t) <@ AO.forge(m);
+    b <@ O.verify(m, t);
+    return b;
+  }
+}.
+
+(* Multi-verification version: the adversary gets a `verify` oracle it may
+   call arbitrarily many times (not just once, at the end, as above). A
+   `flag` is raised the first time an accepted (m, t) differs from the
+   generated (m_star, t_star) -- i.e. the first genuine forgery. *)
+
+module type OTSUFCMAM_Oracles = {
+  proc init(): unit
+  proc generate(m: msg): tag option
+  proc verify(m: msg, t: tag): bool
+}.
+
+module type OTSUFCMAM_Adv (O: OTSUFCMAM_Oracles) = {
+  proc attack(): unit
+}.
+
+(* `flag` lives in a module shared by both the Real and Ideal oracles (rather
+   than as a separate `var` in each), so that a relational proof between
+   `OTSUFCMAM_Real` and `OTSUFCMAM_Ideal` can use EasyCrypt's up-to-bad
+   `call (: bad, P)` reasoning with `bad := OTSUFCMAM_Bad.flag`: the tactic
+   expects the bad event to be tracked by the same named variable on both
+   sides of the equivalence, which two independently-scoped `flag` vars (one
+   per oracle module) do not provide. *)
+module OTSUFCMAM_Bad = {
+  var flag: bool
+}.
+
+module OTSUFCMAM_Oracles_Real (M: MAC): OTSUFCMAM_Oracles = {
+  var generated: bool
+  var k: key
+  var m_star: msg
+  var t_star: tag
+
+  proc init(): unit = {
+    generated <- false;
+    OTSUFCMAM_Bad.flag <- false;
+  }
+
+  proc generate(m: msg): tag option = {
+    var t: tag option;
+    t <- None;
+    if (!generated) {
+      generated <- true;
+      k <@ M.keygen();
+      m_star <- m;
+      t_star <@ M.auth(k, m);
+      t <- Some t_star;
+    }
+    return t;
+  }
+
+  proc verify(m: msg, t: tag): bool = {
+    var b: bool;
+    b <@ M.verify(k, m, t);
+    if (b /\ (m, t) <> (m_star, t_star)) {
+      OTSUFCMAM_Bad.flag <- true;
+    }
+    return b;
+  }
+}.
+
+module OTSUFCMAM_Oracles_Ideal (M: MAC): OTSUFCMAM_Oracles = {
+  var generated: bool
+  var k: key
+  var m_star: msg
+  var t_star: tag
+
+  proc init(): unit = {
+    generated <- false;
+    OTSUFCMAM_Bad.flag <- false;
+  }
+
+  proc generate(m: msg): tag option = {
+    var t: tag option;
+    t <- None;
+    if (!generated) {
+      generated <- true;
+      k <@ M.keygen();
+      m_star <- m;
+      t_star <@ M.auth(k, m);
+      t <- Some t_star;
+    }
+    return t;
+  }
+
+  proc verify(m: msg, t: tag): bool = {
+    var b: bool;
+    b <- (m = m_star /\ t = t_star);
+    if (b /\ (m, t) <> (m_star, t_star)) {
+      OTSUFCMAM_Bad.flag <- true;
+    }
+    return b;
+  }
+}.
+
+module OTSUFCMAM_Real (M: MAC) (A: OTSUFCMAM_Adv) = {
+  module O = OTSUFCMAM_Oracles_Real(M)
+  module AO = A(O)
+
+  proc run(): bool = {
+    O.init();
+    AO.attack();
+    return OTSUFCMAM_Bad.flag;
+  }
+}.
+
+module OTSUFCMAM_Ideal (M: MAC) (A: OTSUFCMAM_Adv) = {
+  module O = OTSUFCMAM_Oracles_Ideal(M)
+  module AO = A(O)
+
+  proc run(): bool = {
+    O.init();
+    AO.attack();
+    return OTSUFCMAM_Bad.flag;
+  }
+}.

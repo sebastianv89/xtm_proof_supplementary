@@ -1,0 +1,237 @@
+(* ------------------------------------------------------------------------ *)
+(* Key encapsulation mechanisms and their two-stage IND-CCA / IND-CPA        *)
+(* security (Section 2, Figures 2 and 3 of ePrint 2018/903).                *)
+(*                                                                          *)
+(* EasyCrypt only models classical adversaries, so the two-stage XyZ        *)
+(* notions of the paper collapse to the CcC case; the game structure (a     *)
+(* first stage with oracle access, a second stage without) is kept.         *)
+(* ------------------------------------------------------------------------ *)
+require import AllCore Distr DBool.
+require SampleBool.
+
+type pkey, skey, ctxt, key.
+
+(* the key space K, as the distribution the random challenge key is drawn from *)
+op dkey : key distr.
+
+module type Scheme = {
+  proc keygen() : pkey * skey
+  proc encaps(pk : pkey) : ctxt * key
+  proc decaps(sk : skey, c : ctxt) : key option
+}.
+
+module type DecOracle = {
+  proc decaps(c : ctxt) : key option
+}.
+
+(* two-stage adversary A = (A1, A2): A1 gets the decapsulation oracle, A2 does not *)
+module type Adv (O : DecOracle) = {
+  proc a1(pk : pkey, c : ctxt, k : key) : unit { O.decaps }
+  proc a2() : bool { }
+}.
+
+(* Decaps_bot of Figure 3: the decapsulation oracle, rejecting the challenge *)
+module Decaps_bot (S : Scheme) = {
+  var sk : skey
+  var cs : ctxt
+
+  proc init(sk0 : skey, c0 : ctxt) : unit = {
+    sk <- sk0;
+    cs <- c0;
+  }
+
+  proc decaps(c : ctxt) : key option = {
+    var r : key option;
+
+    if (c = cs) {
+      r <- None;
+    } else {
+      r <@ S.decaps(sk, c);
+    }
+    return r;
+  }
+}.
+
+(* Expt^{ind-cca} of Figure 3 (b = false: real key, b = true: random key) *)
+module IND_CCA (S : Scheme) (A : Adv) = {
+  proc main() : bool = {
+    var pk : pkey;
+    var sk : skey;
+    var c : ctxt;
+    var k0, k1 : key;
+    var b, b' : bool;
+
+    (pk, sk) <@ S.keygen();
+    (c, k0) <@ S.encaps(pk);
+    k1 <$ dkey;
+    b <$ {0,1};
+    Decaps_bot(S).init(sk, c);
+    A(Decaps_bot(S)).a1(pk, c, if b then k1 else k0);
+    b' <@ A(Decaps_bot(S)).a2();
+    return b' = b;
+  }
+}.
+
+(* the same experiment with the bit provided as input, returning A's guess *)
+module IND_CCA_P (S : Scheme) (A : Adv) = {
+  proc main(b : bool) : bool = {
+    var pk : pkey;
+    var sk : skey;
+    var c : ctxt;
+    var k0, k1 : key;
+    var b' : bool;
+
+    (pk, sk) <@ S.keygen();
+    (c, k0) <@ S.encaps(pk);
+    k1 <$ dkey;
+    Decaps_bot(S).init(sk, c);
+    A(Decaps_bot(S)).a1(pk, c, if b then k1 else k0);
+    b' <@ A(Decaps_bot(S)).a2();
+    return b';
+  }
+}.
+
+(* ---- Adv^{ind-cca}(A) = |Pr[IND_CCA ⇒ 1] - 1/2| as the difference of the two
+        fixed-bit games: the source of the factor 2 in Theorem 1               ---- *)
+module W (S : Scheme) (A : Adv) = {
+  proc work(b : bool) : bool = {
+    var r;
+    r <@ IND_CCA_P(S, A).main(b);
+    return r;
+  }
+}.
+
+lemma IND_CCA_Rand (S <: Scheme {-Decaps_bot}) (A <: Adv {-S, -Decaps_bot}) &m :
+  Pr[IND_CCA(S, A).main() @ &m : res]
+  = Pr[SampleBool.MB.M.Rand(W(S, A)).main() @ &m : res.`1 = res.`2].
+proof.
+byequiv => //.
+proc; inline *.
+swap{1} 4 -3.
+wp; call (: ={glob S, glob Decaps_bot}).
+call (: ={glob S, glob Decaps_bot}).
++ by proc; if; [smt() | auto | call (: true); auto].
+wp; rnd; call (: true); call (: true); wp; rnd; auto.
+qed.
+
+lemma W_P (S <: Scheme {-Decaps_bot}) (A <: Adv {-S, -Decaps_bot}) &m b (P : bool -> bool) :
+  Pr[W(S, A).work(b) @ &m : P res] = Pr[IND_CCA_P(S, A).main(b) @ &m : P res].
+proof.
+byequiv (: ={glob S, glob A, arg} ==> ={res}) => //.
+by proc; inline{1} 1; wp; sim.
+qed.
+
+lemma IND_CCA_split (S <: Scheme {-Decaps_bot}) (A <: Adv {-S, -Decaps_bot}) &m :
+  Pr[IND_CCA_P(S, A).main(false) @ &m : true] = 1%r =>
+  Pr[IND_CCA(S, A).main() @ &m : res] - 1%r/2%r
+  = 1%r/2%r * (  Pr[IND_CCA_P(S, A).main(true) @ &m : res]
+               - Pr[IND_CCA_P(S, A).main(false) @ &m : res]).
+proof.
+move=> ll.
+rewrite (IND_CCA_Rand S A &m).
+rewrite (SampleBool.Sample_bool_lossless (W(S, A)) &m).
++ by rewrite (W_P S A &m false (fun _ => true)).
+by rewrite (W_P S A &m true (fun b => b)) (W_P S A &m false (fun b => b)).
+qed.
+
+lemma IND_CCA_P_ll (S <: Scheme {-Decaps_bot}) (A <: Adv {-S, -Decaps_bot}) b &m :
+  islossless S.keygen => islossless S.encaps => islossless S.decaps => is_lossless dkey =>
+  (forall (O <: DecOracle {-A}), islossless O.decaps => islossless A(O).a1) =>
+  (forall (O <: DecOracle {-A}), islossless A(O).a2) =>
+  Pr[IND_CCA_P(S, A).main(b) @ &m : true] = 1%r.
+proof.
+move=> kg_ll enc_ll dec_ll dkey_ll a1_ll a2_ll.
+byphoare => //; proc.
+call (a2_ll (Decaps_bot(S))).
+call (a1_ll (Decaps_bot(S)) _).
++ by proc; if; [auto | call dec_ll; auto].
+by inline *; auto; call enc_ll; call kg_ll; auto.
+qed.
+
+(* ---- IND-CPA (Figure 2, without the random oracle): a single-stage
+        adversary without decapsulation oracle                             ---- *)
+module type AdvCPA = {
+  proc distinguish(pk : pkey, c : ctxt, k : key) : bool
+}.
+
+module IND_CPA (S : Scheme) (A : AdvCPA) = {
+  proc main() : bool = {
+    var pk : pkey;
+    var sk : skey;
+    var c : ctxt;
+    var k0, k1 : key;
+    var b, b' : bool;
+
+    (pk, sk) <@ S.keygen();
+    (c, k0) <@ S.encaps(pk);
+    k1 <$ dkey;
+    b <$ {0,1};
+    b' <@ A.distinguish(pk, c, if b then k1 else k0);
+    return b' = b;
+  }
+}.
+
+module IND_CPA_P (S : Scheme) (A : AdvCPA) = {
+  proc main(b : bool) : bool = {
+    var pk : pkey;
+    var sk : skey;
+    var c : ctxt;
+    var k0, k1 : key;
+    var b' : bool;
+
+    (pk, sk) <@ S.keygen();
+    (c, k0) <@ S.encaps(pk);
+    k1 <$ dkey;
+    b' <@ A.distinguish(pk, c, if b then k1 else k0);
+    return b';
+  }
+}.
+
+module WCPA (S : Scheme) (A : AdvCPA) = {
+  proc work(b : bool) : bool = {
+    var r;
+    r <@ IND_CPA_P(S, A).main(b);
+    return r;
+  }
+}.
+
+lemma IND_CPA_Rand (S <: Scheme) (A <: AdvCPA {-S}) &m :
+  Pr[IND_CPA(S, A).main() @ &m : res]
+  = Pr[SampleBool.MB.M.Rand(WCPA(S, A)).main() @ &m : res.`1 = res.`2].
+proof.
+byequiv => //.
+proc; inline *.
+swap{1} 4 -3.
+wp; call (: true); wp; rnd; call (: true); call (: true); wp; rnd; auto.
+qed.
+
+lemma WCPA_P (S <: Scheme) (A <: AdvCPA {-S}) &m b (P : bool -> bool) :
+  Pr[WCPA(S, A).work(b) @ &m : P res] = Pr[IND_CPA_P(S, A).main(b) @ &m : P res].
+proof.
+byequiv (: ={glob S, glob A, arg} ==> ={res}) => //.
+by proc; inline{1} 1; wp; sim.
+qed.
+
+lemma IND_CPA_split (S <: Scheme) (A <: AdvCPA {-S}) &m :
+  Pr[IND_CPA_P(S, A).main(false) @ &m : true] = 1%r =>
+  Pr[IND_CPA(S, A).main() @ &m : res] - 1%r/2%r
+  = 1%r/2%r * (  Pr[IND_CPA_P(S, A).main(true) @ &m : res]
+               - Pr[IND_CPA_P(S, A).main(false) @ &m : res]).
+proof.
+move=> ll.
+rewrite (IND_CPA_Rand S A &m).
+rewrite (SampleBool.Sample_bool_lossless (WCPA(S, A)) &m).
++ by rewrite (WCPA_P S A &m false (fun _ => true)).
+by rewrite (WCPA_P S A &m true (fun b => b)) (WCPA_P S A &m false (fun b => b)).
+qed.
+
+lemma IND_CPA_P_ll (S <: Scheme) (A <: AdvCPA {-S}) b &m :
+  islossless S.keygen => islossless S.encaps => is_lossless dkey =>
+  islossless A.distinguish =>
+  Pr[IND_CPA_P(S, A).main(b) @ &m : true] = 1%r.
+proof.
+move=> kg_ll enc_ll dkey_ll a_ll.
+byphoare => //; proc.
+by call a_ll; auto; call enc_ll; call kg_ll; auto.
+qed.
+

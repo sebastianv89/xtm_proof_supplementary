@@ -1,0 +1,1377 @@
+
+----------------------------------------------------------------
+[2026-10-09 11:57:55] USER
+----------------------------------------------------------------
+<local-command-caveat>The command below was run directly in Claude Code, not sent to you as a request, and its output goes straight to the user. It's recorded here as context for later messages.</local-command-caveat>
+
+----------------------------------------------------------------
+[2026-10-09 11:57:55] USER
+----------------------------------------------------------------
+<command-name>/model</command-name>
+            <command-message>model</command-message>
+            <command-args></command-args>
+
+----------------------------------------------------------------
+[2026-10-09 11:57:55] USER
+----------------------------------------------------------------
+<local-command-stdout>Set model to `Fable 5.1` and saved as your default for new sessions</local-command-stdout>
+
+----------------------------------------------------------------
+[2026-10-09 12:00:18] USER
+----------------------------------------------------------------
+Please formalize the proof in Theorem 1 (2018-903.pdf) in EasyCrypt
+
+[2026-10-09 12:00:21] ASSISTANT
+I'll start by looking at the repository contents and reading the paper to find Theorem 1.
+
+[2026-10-09 12:00:22] Bash(ls -la && git log --oneline | head && which easycrypt && easycrypt --version 2>&1 | head -5)
+  ⎿  total 708
+     drwxrwxr-x 3 agent agent   4096 Oct  9 13:32 .
+     drwx------ 9 agent agent   4096 Oct  9 13:57 ..
+       ... (10 more lines)
+
+[2026-10-09 12:00:27] Bash((pdftotext -layout 2018-903.pdf /tmp/claude-1000/-home-agent-2018-903-easycrypt/612c1548-103b-46c4-9…)
+  ⎿  (error) Exit code 1
+     /bin/bash: line 1: pdftotext: command not found
+     no pdftotext
+       ... (1 more lines)
+
+[2026-10-09 12:00:30] Read(/home/agent/2018-903-easycrypt/2018-903.pdf)
+  ⎿  (error) pdftoppm is not installed. Install poppler-utils (e.g. `brew install poppler` or `apt-get install poppler-utils`) to enable PDF page rendering.
+
+[2026-10-09 12:00:33] Bash(python3 -c "import pypdf; print('pypdf ok')" 2>&1; python3 -c "import fitz; print('fitz ok')" 2>&1; …)
+  ⎿  (error) Exit code 1
+     Traceback (most recent call last):
+       File "<string>", line 1, in <module>
+       ... (13 more lines)
+
+[2026-10-09 12:00:37] Bash(cd /tmp/claude-1000/-home-agent-2018-903-easycrypt/612c1548-103b-46c4-98e0-2331e3738daa/scratchpad &…)
+  ⎿  (error) Exit code 1
+     /bin/bash: line 10: pip: command not found
+     Traceback (most recent call last):
+       ... (3 more lines)
+
+[2026-10-09 12:00:41] Bash(cd /tmp/claude-1000/-home-agent-2018-903-easycrypt/612c1548-103b-46c4-98e0-2331e3738daa/scratchpad &…)
+  ⎿  /usr/bin/python3: No module named pip
+     /usr/bin/python3: No module named pip
+     Shell cwd was reset to /home/agent/2018-903-easycrypt
+
+[2026-10-09 12:00:44] ASSISTANT
+Still finding a way to read the PDF, since no PDF tooling is installed. I'll try a network install of a Python PDF library and, in parallel, check whether an OCaml/opam PDF tool is around.
+
+[2026-10-09 12:00:47] Bash(cd /tmp/claude-1000/-home-agent-2018-903-easycrypt/612c1548-103b-46c4-98e0-2331e3738daa/scratchpad &…)
+  ⎿  200
+     /home/agent/.opam/default/bin/ocaml
+     /usr/bin/opam
+       ... (20 more lines)
+
+[2026-10-09 12:00:50] ASSISTANT
+Network is available. I'll download the pure-Python pypdf wheel into the scratchpad and use it to extract the text.
+
+[2026-10-09 12:00:53] Bash(cd /tmp/claude-1000/-home-agent-2018-903-easycrypt/612c1548-103b-46c4-98e0-2331e3738daa/scratchpad &…)
+  ⎿  (error) Exit code 1
+     https://pypi.org/integrity/pypdf/6.20.0/pypdf-6.20.0-py3-none-any.whl/provenance
+     Traceback (most recent call last):
+       ... (9 more lines)
+
+[2026-10-09 12:01:00] Bash(cd /tmp/claude-1000/-home-agent-2018-903-easycrypt/612c1548-103b-46c4-98e0-2331e3738daa/scratchpad &…)
+  ⎿  https://files.pythonhosted.org/packages/18/42/a945f65cc61c739ec80f4112c4b78ed1791f25d33f45f19389c9c9e247e2/pypdf-6.20.0-py3-none-any.whl#sha256=f003fc2014814d264fe7dd3f9d435c158e23e1a85a2233f87a0a2d6d21c914ad
+     pypdf.whl: Zip archive data, made by v2.0 UNIX, extract using at least v2.0, last modified Oct 09 2026 10:49:02, uncompressed size 1494, method=deflate
+     pypdf
+       ... (6 more lines)
+
+[2026-10-09 12:01:04] Bash(cd /tmp/claude-1000/-home-agent-2018-903-easycrypt/612c1548-103b-46c4-98e0-2331e3738daa/scratchpad &…)
+  ⎿  ===== PAGE 1 =====
+     A preliminary version of this paper appears in the proceedings of the10th International Workshop on Post-Quantum
+     Cryptography (PQCrypto 2019), DOI: 10.1007/978-3-030-25510-7_12. This is the full version.
+       ... (117 more lines)
+
+[2026-10-09 12:01:10] Bash(cd /tmp/claude-1000/-home-agent-2018-903-easycrypt/612c1548-103b-46c4-98e0-2331e3738daa/scratchpad &…)
+  ⎿  161:===== PAGE 5 =====
+     207:===== PAGE 6 =====
+     249:===== PAGE 7 =====
+       ... (11 more lines)
+
+[2026-10-09 12:01:13] Bash(cd /tmp/claude-1000/-home-agent-2018-903-easycrypt/612c1548-103b-46c4-98e0-2331e3738daa/scratchpad &…)
+  ⎿  ===== PAGE 5 =====
+     C-ind-cpa Q-ind-cpa
+     CcC-ind-cca CcQ-ind-cca QcQ-ind-cca QqQ-ind-cca
+       ... (248 more lines)
+
+[2026-10-09 12:01:17] Bash(cd /tmp/claude-1000/-home-agent-2018-903-easycrypt/612c1548-103b-46c4-98e0-2331e3738daa/scratchpad &…)
+  ⎿  ===== PAGE 10 =====
+     We now show that post-quantum secure KEMs (QcQ) are not necessarily secure in the fully quantum
+     setting where the adversary has quantum access to the decapsulation oracle (QqQ).
+       ... (334 more lines)
+
+[2026-10-09 12:06:39] Bash(easycrypt config 2>&1 | head -30; ls ~/.opam/default/lib/easycrypt/theories 2>/dev/null | head; find…)
+  ⎿  git-hash: r2026.09-68-g26b6596
+     load-path:
+       <system>@/home/agent/.opam/default/lib/easycrypt/theories
+       ... (42 more lines)
+
+[2026-10-09 12:06:46] Bash(T=~/.opam/default/lib/easycrypt/theories; ls $T/crypto $T/crypto/pke $T/crypto/assumptions $T/dataty…)
+  ⎿  /home/agent/.opam/default/lib/easycrypt/theories/crypto:
+     AdvAbsVal.ec
+     assumptions
+       ... (123 more lines)
+
+[2026-10-09 12:06:51] Bash(T=~/.opam/default/lib/easycrypt/theories; cat $T/crypto/KeyEncapsulationMechanisms.eca | head -400)
+  ⎿  (*^
+       This library generically defines Key Encapsulation Mechanisms (KEMs)
+       and their properties (both correctness and security).
+       ... (396 more lines)
+
+[2026-10-09 12:06:54] Bash(T=~/.opam/default/lib/easycrypt/theories; sed -n 400,700p $T/crypto/KeyEncapsulationMechanisms.eca)
+  ⎿      return b' = b; 
+       }
+     }.
+       ... (297 more lines)
+
+[2026-10-09 12:07:18] Bash(T=~/.opam/default/lib/easycrypt/theories; cat $T/crypto/MAC.ec; echo =====; cat $T/crypto/AdvAbsVal.…)
+  ⎿  require import FSet.
+     
+     type key.
+       ... (171 more lines)
+
+[2026-10-09 12:07:21] ASSISTANT
+Reading the library's building blocks now (bit-sampling lemma, XOR words, product distributions) before I write the development.
+
+[2026-10-09 12:07:23] Bash(T=~/.opam/default/lib/easycrypt/theories; sed -n 1,80p $T/encryption/Means.ec; echo =====BITWORD; gr…)
+  ⎿  require import AllCore List Distr.
+     require import Finite.
+     require (*--*) StdBigop.
+       ... (110 more lines)
+
+[2026-10-09 12:07:27] Bash(T=~/.opam/default/lib/easycrypt/theories; sed -n 1,60p $T/datatypes/Word.eca; echo ====; grep -n "du…)
+  ⎿  (* -------------------------------------------------------------------- *)
+     require import AllCore List Distr StdOrder.
+     require import FinType.
+       ... (137 more lines)
+
+[2026-10-09 12:07:32] Bash(T=~/.opam/default/lib/easycrypt/theories; echo ===DPROD; sed -n 1,75p $T/distributions/DProd.ec; ech…)
+  ⎿  ===DPROD
+     (* -------------------------------------------------------------------- *)
+     require import AllCore List StdOrder Distr StdOrder.
+       ... (140 more lines)
+
+[2026-10-09 12:12:18] Bash(cat > XtM.ec <<'EOF')
+  ⎿  written
+
+[2026-10-09 12:12:21] mcp__easycrypt__ec_load(/home/agent/2018-903-easycrypt/XtM.ec)
+  ⎿  {"text":"added type: `pkey'\nadded type: `skey'\nadded type: `ctxt'\nadded type: `key'\nadded operator dkey : key Distr.distr\nNo active proof.\n","uuid":12,"changed":true}
+
+[2026-10-09 12:12:25] ASSISTANT
+The definitions load. Now I'll prove the generic "split by the challenge bit" lemma inside the KEM theory, testing the approach interactively.
+
+[2026-10-09 12:12:33] mcp__easycrypt__ec_try(abstract theory KEMtest.)
+  ⎿  {"text":"added type: `pkey'\nadded type: `skey'\nadded type: `ctxt'\nadded type: `key'\nadded operator dkey : key Distr.distr\n* In [lemmas or axioms]:\n\n(* SampleBool.Sample_bool_lossless *)\nlemma Sample_bool_lossless:\n  forall (A <: SampleBool.MB.M.Worker) &m,\n    Pr[A.work(false) @ &m : true] = 1%r =>\n    Pr[SampleBool.MB.M.Rand(A).main() @ &m : res.`1 = res.`2] - 1%r / 2%r =\n    1%r / 2%r * (Pr[A.work(true) @ &m : res] - Pr[A.work(false) @ &m : res]).\n\nno object `SampleBool.MB.Rand' in any category\n\nNo active proof.\n","uuid":22,"changed":true}
+
+[2026-10-09 12:12:39] mcp__easycrypt__ec_try(lemma IND_CCA_Rand (S <: Scheme) (A <: Adv {-S}) &m :)
+  ⎿  (error) The module A can write Decaps_bot.cs (maybe add restriction Decaps_bot)
+     source: wp; call (: ={glob S, glob Decaps_bot}); first by proc; if; [smt() | auto | call (: true); auto].
+     No active proof.
+
+[2026-10-09 12:12:44] mcp__easycrypt__ec_try(lemma IND_CCA_Rand (S <: Scheme) (A <: Adv {-S, -Decaps_bot}) &m :)
+  ⎿  (error) : line 8 (0-97): expecting a goal of the form: hoare[F], ehoare[F], phoare[F], equiv[F]
+     source: wp; call (: ={glob S, glob Decaps_bot}); first by proc; if; [smt() | auto | call (: true); auto].
+     No active proof.
+
+[2026-10-09 12:12:51] mcp__easycrypt__ec_step(lemma IND_CCA_Rand (S <: Scheme) (A <: Adv {-S, -Decaps_bot}) &m :)
+  ⎿  {"text":"Current goal\n\nType variables: <none>\n\nS : Scheme\nA(O : DecOracle) : Adv{-Decaps_bot, -S}\n&m: {}\n------------------------------------------------------------------------\n&1 (left ) : {b, b' : bool, k0, k1 : key, pk : pkey, sk, sk0 : skey,\n             c, c0 : ctxt}\n&2 (right) : {x, r, b, r0, b0, b' : bool, k0, k1 : key, pk : pkey,\n             sk, sk0 : skey, c, c0 : ctxt}\n\npre =\n  (glob A){2} = (glob A){m} /\\\n  (glob S){2} = (glob S){m} /\\\n  (glob A){1} = (glob A){m} /\\ (glob S){1} = (glob S){m}\n\nb <$ {0,1}                  ( 1)  x <$ {0,1}                \n(pk, sk) <@ S.keygen()      ( 2)  b <- x                    \n(c, k0) <@ S.encaps(pk)     ( 3)  b0 <- b                   \nk1 <$ dkey                  ( 4)  (pk, sk) <@ S.keygen()    \nsk0 <- sk                   ( 5)  (c, k0) <@ S.encaps(pk)   \nc0 <- c                     ( 6)  k1 <$ dkey                \nDecaps_bot.sk <- sk0        ( 7)  sk0 <- sk                 \nDecaps_bot.cs <- c0         ( 8)  c0 <- c                   \nA(Decaps_bot(S)).a1(pk, c,  ( 9)  Decaps_bot.sk <- sk0      \n  if b then k1 else k0)     (  )                            \n                            (10)  Decaps_bot.cs <- c0       \n                            (11)  A(Decaps_bot(S)).a1(pk, c,\n                            (  )    if b0 then k1 else k0)  \n\npost =\n  (true /\\\n   (glob A){1} = (glob A){2} /\\\n   (glob S){1} = (glob S){2} /\\\n   (Decaps_bot.cs{1}, Decaps_bot.sk{1}) =\n   (Decaps_bot.cs{2}, Decaps_bot.sk{2})) &&\n  forall (result_L result_R : bool) (A_L A_R : (glob A)),\n    result_L = result_R /\\\n    A_L = A_R /\\\n    (glob S){1} = (glob S){2} /\\\n    (Decaps_bot.cs{1}, Decaps_bot.sk{1}) =\n    (Decaps_bot.cs{2}, Decaps_bot.sk{2}) =>\n    result_L = b{1} <=> (x{2}, result_R).`1 = (x{2}, result_R).`2\n","uuid":28,"changed":true}
+
+[2026-10-09 12:12:56] mcp__easycrypt__ec_step(call (: ={glob S, glob Decaps_bot}).)
+  ⎿  (error) The module S can write Decaps_bot.cs (maybe add restriction Decaps_bot)
+     source: call (: ={glob S, glob Decaps_bot}).
+     Current goal
+       ... (44 more lines)
+
+[2026-10-09 12:12:59] mcp__easycrypt__ec_revert({"target":"22"})
+  ⎿  {"text":"No active proof.\n","uuid":22,"changed":true}
+
+[2026-10-09 12:13:01] ASSISTANT
+Proving the bit-splitting lemma interactively; adding the missing module restrictions.
+
+[2026-10-09 12:13:04] mcp__easycrypt__ec_step(lemma IND_CCA_Rand (S <: Scheme {-Decaps_bot}) (A <: Adv {-S, -Decaps_bot}) &m :)
+  ⎿  (error) : line 11 (0-49): invalid last instruction
+     source: wp; rnd; call (: true); call (: true); rnd; auto.
+     Current goal
+       ... (58 more lines)
+
+[2026-10-09 12:13:06] mcp__easycrypt__ec_step(wp; rnd; call (: true); call (: true); wp; rnd; auto.)
+  ⎿  {"text":"added lemma: `IND_CCA_Rand'\nNo active proof.\n","uuid":32,"changed":true}
+
+[2026-10-09 12:13:17] mcp__easycrypt__ec_step(lemma W_P (S <: Scheme {-Decaps_bot}) (A <: Adv {-S, -Decaps_bot}) &m b (P : bool -> bool) :)
+  ⎿  (error) : line 3 (7-48): cannot infer the set of equalities
+     source: by byequiv => //; proc; inline{1} 1; sim.
+     Current goal
+       ... (10 more lines)
+
+[2026-10-09 12:13:25] mcp__easycrypt__ec_step(lemma W_P (S <: Scheme {-Decaps_bot}) (A <: Adv {-S, -Decaps_bot}) &m b (P : bool -> bool) :)
+  ⎿  (error) : line 1 (0) to line 2 (78): cannot process [axiom] inside a proof script
+     source: lemma W_P (S <: Scheme {-Decaps_bot}) (A <: Adv {-S, -Decaps_bot}) &m b (P : bool -> bool) :
+       Pr[W(S, A).work(b) @ &m : P res] = Pr[IND_CCA_P(S, A).main(b) @ &m : P res].
+       ... (11 more lines)
+
+[2026-10-09 12:13:30] mcp__easycrypt__ec_step(byequiv (: ={glob S, glob A, arg} ==> ={res}) => //.)
+  ⎿  {"text":"added lemma: `W_P'\nadded lemma: `IND_CCA_split'\nNo active proof.\n","uuid":45,"changed":true}
+
+[2026-10-09 12:13:39] mcp__easycrypt__ec_step(lemma IND_CCA_P_ll (S <: Scheme {-Decaps_bot}) (A <: Adv {-S, -Decaps_bot}) b &m :)
+  ⎿  {"text":"added lemma: `IND_CCA_P_ll'\nNo active proof.\n","uuid":54,"changed":true}
+
+[2026-10-09 12:13:42] ASSISTANT
+The generic KEM lemmas are proved. Next I'll test the library tactic I need for converting a product sampling into two separate samplings, then write the MAC theory and the combiner.
+
+[2026-10-09 12:13:45] mcp__easycrypt__ec_try(end KEMtest.)
+  ⎿  (error) parse error
+     No active proof.
+
+[2026-10-09 12:13:51] mcp__easycrypt__ec_step(end KEMtest.)
+  ⎿  {"text":"Current goal\n\nType variables: <none>\n\n------------------------------------------------------------------------\n&1 (left ) : {x : int, d1 : int Distr.distr, d2 : bool Distr.distr,\n             r : int * bool}\n&2 (right) : {b : bool, a, x : int, d1 : int Distr.distr,\n             d2 : bool Distr.distr}\n\npre =\n  (d1{1}, d2{1}).`1 = (d1{2}, d2{2}).`1 /\\\n  (d1{1}, d2{1}).`2 = (d1{2}, d2{2}).`2\n\nr <$ d1 `*` d2             (1)  a <$ d1                  \nx <- r.`1 + 1              (2)  b <$ d2                  \n                           (3)  x <- a + 1               \n\npost = r{1} = (a{2}, b{2})\n","uuid":60,"changed":true}
+
+[2026-10-09 12:13:54] mcp__easycrypt__ec_try(outline {2} 1 - 2 by { (a, b) <@ PS.S.sample2(d1, d2); }.)
+  ⎿  (error) parse error
+     Current goal
+     
+       ... (17 more lines)
+
+[2026-10-09 12:13:59] Bash(cd ~/.opam/default/.opam-switch/sources/easycrypt && grep -n -i -A12 "OUTLINE" src/ecParser.mly | he…)
+  ⎿  518:%token OUTLINE
+     519-%token PCENT
+     520-%token PHOARE
+       ... (56 more lines)
+
+[2026-10-09 12:14:02] mcp__easycrypt__ec_try(outline {2} [1 .. 2] by { (a, b) <@ PS.S.sample2(d1, d2); }.)
+  ⎿  (error) : line 4 (0-4): cannot save an incomplete proof
+     source: qed.
+     Current goal
+       ... (18 more lines)
+
+[2026-10-09 12:14:05] mcp__easycrypt__ec_step(outline {2} [1 .. 2] by { (a, b) <@ PS.S.sample2(d1, d2); }.)
+  ⎿  {"text":"Current goal\n\nType variables: <none>\n\n------------------------------------------------------------------------\n&1 (left ) : {x : int, d1 : int Distr.distr, d2 : bool Distr.distr,\n             r : int * bool}\n&2 (right) : {b : bool, a, x : int, d1 : int Distr.distr,\n             d2 : bool Distr.distr}\n\npre =\n  (d1{1}, d2{1}).`1 = (d1{2}, d2{2}).`1 /\\\n  (d1{1}, d2{1}).`2 = (d1{2}, d2{2}).`2\n\nr <@ PS.S.sample(d1, d2)   (1)  (a, b) <@ PS.S.sample2(d1, d2)\nx <- r.`1 + 1              (2)  x <- a + 1                    \n\npost = r{1} = (a{2}, b{2})\n","uuid":62,"changed":true}
+
+[2026-10-09 12:14:07] ASSISTANT
+The `outline` tactic works. Finishing this test, then writing the MAC theory and the combiner.
+
+[2026-10-09 12:14:08] mcp__easycrypt__ec_step(wp; call PS.sample_sample2; auto.)
+  ⎿  (error) : line 2 (0-4): cannot save an incomplete proof
+     source: qed.
+     Current goal
+       ... (9 more lines)
+
+[2026-10-09 12:14:10] mcp__easycrypt__ec_step(by move=> /> &2 r.)
+  ⎿  (error) : line 1 (13-15): invalid name: &2
+     source: by move=> /> &2 r.
+     Current goal
+       ... (9 more lines)
+
+[2026-10-09 12:14:12] mcp__easycrypt__ec_step(by move=> &1 &2 /> r.)
+  ⎿  (error) : line 1 (0-21): [by]: cannot close goals
+     source: by move=> &1 &2 /> r.
+     Current goal
+       ... (9 more lines)
+
+[2026-10-09 12:14:15] mcp__easycrypt__ec_step(by move=> &1 &2 /> r; case: r.)
+  ⎿  {"text":"added lemma: `test_outline'\nNo active proof.\n","uuid":65,"changed":true}
+
+[2026-10-09 12:16:12] ASSISTANT
+Writing the full definitions now: MAC theory (Figure 7), the two input KEMs, the combiner (Figure 6), and the game sequence and reductions for the case where K1 is the secure KEM.
+
+[2026-10-09 12:17:44] Bash(cat > XtM.ec <<'EOF')
+  ⎿  written
+
+[2026-10-09 12:17:47] mcp__easycrypt__ec_load(/home/agent/2018-903-easycrypt/XtM.ec)
+  ⎿  (error) added type: `pkey'
+     added type: `skey'
+     added type: `ctxt'
+       ... (100 more lines)
+
+[2026-10-09 12:17:59] mcp__easycrypt__ec_try(module G2test (A : XK.Adv) = {)
+  ⎿  {"text":"these procedures may use uninitialized local variables:\n  - Top.Case1.G2test.O.decaps -> [r]\nNo active proof.\n","uuid":100,"changed":true}
+
+[2026-10-09 12:18:10] mcp__easycrypt__ec_try(module G2 (A : XK.Adv) = {)
+  ⎿  (error) the symbol G2 already exists
+     source: module G2 (A : XK.Adv) = {
+       var sk1 : skey1
+       ... (42 more lines)
+
+[2026-10-09 12:18:21] mcp__easycrypt__ec_try(print G3.)
+  ⎿  {"text":"no object `G3' in any category\n\nNo active proof.\n","uuid":100,"changed":false}
+
+[2026-10-09 12:18:31] mcp__easycrypt__ec_try(module G3 (A : XK.Adv) = {)
+  ⎿  {"text":"No active proof.\n","uuid":101,"changed":true}
+
+[2026-10-09 12:18:34] ASSISTANT
+Locating a parse error in the game definitions; the oracle part parses, so it must be in the main procedure of Game 3.
+
+[2026-10-09 12:18:38] mcp__easycrypt__ec_try(module G3b (A : XK.Adv) = {)
+  ⎿  (error) : line 10 (59-61): only monomorphic types are allowed, you may have to add type annotations on b'
+     source: module G3b (A : XK.Adv) = {
+       var sk1 : skey1
+       ... (26 more lines)
+
+[2026-10-09 12:18:46] Bash(grep -n '\*, \*)' XtM.ec; sed -i 's/(c1\*, \*, \*)/(c1*, _, _)/g' XtM.ec; grep -n 'c1\*, _, _' XtM.e…)
+  ⎿  485:       (c1*, *, *); bad records that a fresh such ciphertext carried a valid
+     637:       its own K2 encapsulations), and answers ⊥ to all queries (c1*, *, *),
+     485:       (c1*, _, _); bad records that a fresh such ciphertext carried a valid
+       ... (1 more lines)
+
+[2026-10-09 12:18:49] mcp__easycrypt__ec_load(/home/agent/2018-903-easycrypt/XtM.ec)
+  ⎿  {"text":"added type: `pkey'\nadded type: `skey'\nadded type: `ctxt'\nadded type: `key'\nadded operator dkey : key Distr.distr\nadded lemma: `IND_CCA_Rand'\nadded lemma: `W_P'\nadded lemma: `IND_CCA_split'\nadded lemma: `IND_CCA_P_ll'\nadded type: `key1'\nadded type: `key2'\nadded type: `msg'\nadded type: `tag'\nadded operator dkey1 : key1 Distr.distr\nadded operator dkey2 : key2 Distr.distr\nadded operator mac : key1 * key2 -> msg -> tag Distr.distr\nadded operator mvf : key1 * key2 -> msg -> tag -> bool\nadded operator mkkey : bool -> key1 -> key2 -> key1 * key2 -> key1 * key2\nadded type: `kkem'\nadded operator zero : kkem\nadded operator +^ : kkem -> kkem -> kkem\nadded axiom: `xorA'\nadded axiom: `xorC'\nadded axiom: `xorK'\nadded axiom: `xor0'\nadded operator dkkem : kkem Distr.distr\nadded axiom: `dkkem_ll'\nadded axiom: `dkkem_fu'\nadded axiom: `dkkem_funi'\nadded type: `kmac1'\nadded type: `kmac2'\nadded operator dkmac1 : kmac1 Distr.distr\nadded operator dkmac2 : kmac2 Distr.distr\nadded axiom: `dkmac1_ll'\nadded axiom: `dkmac2_ll'\nadded type: `pkey1'\nadded type: `skey1'\nadded type: `ctxt1'\nadded operator keygen1 : (pkey1 * skey1) Distr.distr\nadded operator encaps1 : pkey1 -> (ctxt1 * (kkem * kmac1)) Distr.distr\nadded operator decaps1 : skey1 -> ctxt1 -> (kkem * kmac1) option\nadded axiom: `keygen1_ll'\nadded axiom: `encaps1_ll'\nadded type: `pkey2'\nadded type: `skey2'\nadded type: `ctxt2'\nadded operator keygen2 : (pkey2 * skey2) Distr.distr\nadded operator encaps2 : pkey2 -> (ctxt2 * (kkem * kmac2)) Distr.distr\nadded operator decaps2 : skey2 -> ctxt2 -> (kkem * kmac2) option\nadded axiom: `keygen2_ll'\nadded axiom: `encaps2_ll'\nadded type: `tag'\nadded operator mac : kmac1 * kmac2 -> ctxt1 * ctxt2 -> tag Distr.distr\nadded operator mvf : kmac1 * kmac2 -> ctxt1 * ctxt2 -> tag -> bool\nadded axiom: `mac_ll'\nadded operator xtm_dec : (kkem * kmac1) option ->\n                         (kkem * kmac2) option ->\n                         ctxt1 * ctxt2 -> tag -> kkem option\nNo active proof.\n","uuid":104,"changed":true}
+
+[2026-10-09 12:18:55] Bash(grep -n "^end Case1" XtM.ec && wc -l XtM.ec)
+  ⎿  701:end Case1.
+     701 XtM.ec
+
+[2026-10-09 12:18:58] mcp__easycrypt__ec_load(/home/agent/2018-903-easycrypt/XtM.ec)
+  ⎿  {"text":"added type: `pkey'\nadded type: `skey'\nadded type: `ctxt'\nadded type: `key'\nadded operator dkey : key Distr.distr\nadded lemma: `IND_CCA_Rand'\nadded lemma: `W_P'\nadded lemma: `IND_CCA_split'\nadded lemma: `IND_CCA_P_ll'\nadded type: `key1'\nadded type: `key2'\nadded type: `msg'\nadded type: `tag'\nadded operator dkey1 : key1 Distr.distr\nadded operator dkey2 : key2 Distr.distr\nadded operator mac : key1 * key2 -> msg -> tag Distr.distr\nadded operator mvf : key1 * key2 -> msg -> tag -> bool\nadded operator mkkey : bool -> key1 -> key2 -> key1 * key2 -> key1 * key2\nadded type: `kkem'\nadded operator zero : kkem\nadded operator +^ : kkem -> kkem -> kkem\nadded axiom: `xorA'\nadded axiom: `xorC'\nadded axiom: `xorK'\nadded axiom: `xor0'\nadded operator dkkem : kkem Distr.distr\nadded axiom: `dkkem_ll'\nadded axiom: `dkkem_fu'\nadded axiom: `dkkem_funi'\nadded type: `kmac1'\nadded type: `kmac2'\nadded operator dkmac1 : kmac1 Distr.distr\nadded operator dkmac2 : kmac2 Distr.distr\nadded axiom: `dkmac1_ll'\nadded axiom: `dkmac2_ll'\nadded type: `pkey1'\nadded type: `skey1'\nadded type: `ctxt1'\nadded operator keygen1 : (pkey1 * skey1) Distr.distr\nadded operator encaps1 : pkey1 -> (ctxt1 * (kkem * kmac1)) Distr.distr\nadded operator decaps1 : skey1 -> ctxt1 -> (kkem * kmac1) option\nadded axiom: `keygen1_ll'\nadded axiom: `encaps1_ll'\nadded type: `pkey2'\nadded type: `skey2'\nadded type: `ctxt2'\nadded operator keygen2 : (pkey2 * skey2) Distr.distr\nadded operator encaps2 : pkey2 -> (ctxt2 * (kkem * kmac2)) Distr.distr\nadded operator decaps2 : skey2 -> ctxt2 -> (kkem * kmac2) option\nadded axiom: `keygen2_ll'\nadded axiom: `encaps2_ll'\nadded type: `tag'\nadded operator mac : kmac1 * kmac2 -> ctxt1 * ctxt2 -> tag Distr.distr\nadded operator mvf : kmac1 * kmac2 -> ctxt1 * ctxt2 -> tag -> bool\nadded axiom: `mac_ll'\nadded operator xtm_dec : (kkem * kmac1) option ->\n                         (kkem * kmac2) option ->\n                         ctxt1 * ctxt2 -> tag -> kkem option\nNo active proof.\n","uuid":103,"changed":true}
+
+[2026-10-09 12:19:15] mcp__easycrypt__ec_step(lemma G0_B1 (A <: XK.Adv {-XK.Decaps_bot, -K1.Decaps_bot, -B1}) &m :)
+  ⎿  {"text":"Current goal\n\nType variables: <none>\n\nA(O : XK.DecOracle) : XK.Adv{-K1.Decaps_bot, -XK.Decaps_bot, -B1}\n&m: {}\ncorrect1: forall (pk : pkey1) (sk : skey1) (c : ctxt1) (k : kkem * kmac1),\n            (pk, sk) \\in keygen1 =>\n            (c, k) \\in encaps1 pk => decaps1 sk c = Some k\n------------------------------------------------------------------------\n&1 (left ) : {b, b' : bool, k0, k1 : kkem, pk1 : pkey1, sk1 : skey1,\n             c1 : ctxt1, k10 : kkem * kmac1, pk2 : pkey2, sk2 : skey2,\n             c2 : ctxt2, k2 : kkem * kmac2, t : tag,\n             c, c0 : (ctxt1 * ctxt2) * tag, pk, pk0 : pkey1 * pkey2,\n             sk, sk0 : skey1 * skey2}\n&2 (right) : {b, b', b'0 : bool, k00, k10 : kkem, pk, pk0, pk1 : pkey1,\n             sk, sk0 : skey1, r : pkey1 * skey1, c, c0, c1 : ctxt1,\n             k0, k1, k : kkem * kmac1, r0 : ctxt1 * (kkem * kmac1),\n             pk2 : pkey2, c2s : ctxt2, k2s : kkem * kmac2, t : tag}\n\npre = b{2} = false /\\ (glob A){2} = (glob A){m} /\\ (glob A){1} = (glob A){m}\n\n(pk1, sk1) <$ keygen1                 ( 1)  r <$ keygen1                           \n(pk2, sk2) <$ keygen2                 ( 2)  (pk, sk) <- r                          \n(pk, sk) <- ((pk1, pk2), (sk1, sk2))  ( 3)  pk0 <- pk                              \npk0 <- pk                             ( 4)  r0 <$ encaps1 pk0                      \n(c1, k10) <$ encaps1 pk0.`1           ( 5)  (c, k0) <- r0                          \n(c2, k2) <$ encaps2 pk0.`2            ( 6)  k1 <$ dkkem `*` dkmac1                 \nt <$ mac (k10.`2, k2.`2) (c1, c2)     ( 7)  sk0 <- sk                              \n(c, k0) <-                            ( 8)  c0 <- c                                \n  (((c1, c2), t), k10.`1 +^ k2.`1)    (  )                                         \nk1 <$ dkkem                           ( 9)  K1.Decaps_bot.sk <- sk0                \nb <$ {0,1}                            (10)  K1.Decaps_bot.cs <- c0                 \nsk0 <- sk                             (11)  pk1 <- pk                              \nc0 <- c                               (12)  c1 <- c                                \nXK.Decaps_bot.sk <- sk0               (13)  k <- if b then k1 else k0              \nXK.Decaps_bot.cs <- c0                (14)  B1.c1s <- c1                           \nA(XK.Decaps_bot(XtM)).a1(pk, c,       (15)  B1.k1b <- k                            \n  if b then k1 else k0)               (  )                                         \nb' <@ A(XK.Decaps_bot(XtM)).a2()      (16)  (pk2, B1.sk2) <$ keygen2               \n                                      (17)  (c2s, k2s) <$ encaps2 pk2              \n                                      (18)  t <$                                   \n                                      (  )    mac (B1.k1b.`2, k2s.`2) (B1.c1s, c2s)\n                                      (19)  B1.cs <- ((B1.c1s, c2s), t)            \n                                      (20)  k00 <- B1.k1b.`1 +^ k2s.`1             \n                                      (21)  k10 <$ dkkem                           \n                                      (22)  B1.b <$ {0,1}                          \n                                      (23)  A(B1(A, K1.Decaps_bot(K1S)).OS).a1((   \n                                      (  )    pk1, pk2), B1.cs,                    \n                                      (  )    if B1.b then k10 else k00)           \n                                      (24)  b'0 <@                                 \n                                      (  )    A(B1(A, K1.Decaps_bot(K1S)).OS).a2() \n                                      (25)  b' <- b'0 = B1.b                       \n\npost = (b'{1} = b{1}) = b'{2}\n","uuid":108,"changed":true}
+
+[2026-10-09 12:19:20] ASSISTANT
+Proving the first game hop (Game 0 versus the real-key branch of B1's IND-CCA game). I'll align the two programs' samplings, then handle the adversary calls with an invariant on the oracles.
+
+[2026-10-09 12:19:24] mcp__easycrypt__ec_step(wp; call (: XK.Decaps_bot.cs{1} = B1.cs{2})
+  ⎿  (error) : line 11 (0-36): invalid first instruction
+     source: sp; if{2}; first by auto => /> /#.
+     Current goal (remaining: 2)
+       ... (49 more lines)
+
+[2026-10-09 12:19:27] mcp__easycrypt__ec_step(if{2}; first by auto => /> /#.)
+  ⎿  {"text":"Current goal\n\nType variables: <none>\n\nA(O : XK.DecOracle) : XK.Adv{-K1.Decaps_bot, -XK.Decaps_bot, -B1}\n&m: {}\ncorrect1: forall (pk : pkey1) (sk : skey1) (c : ctxt1) (k : kkem * kmac1),\n            (pk, sk) \\in keygen1 =>\n            (c, k) \\in encaps1 pk => decaps1 sk c = Some k\n------------------------------------------------------------------------\n&1 (left ) : {b, b' : bool, k0, k1 : kkem, pk1 : pkey1, sk1 : skey1,\n             c1 : ctxt1, k10 : kkem * kmac1, pk2 : pkey2, sk2 : skey2,\n             c2 : ctxt2, k2 : kkem * kmac2, t : tag,\n             c, c0 : (ctxt1 * ctxt2) * tag, pk, pk0 : pkey1 * pkey2,\n             sk, sk0 : skey1 * skey2}\n&2 (right) : {b, b', b'0 : bool, k00, k10 : kkem, pk, pk0, pk1 : pkey1,\n             sk, sk0 : skey1, r : pkey1 * skey1, c, c0, c1 : ctxt1,\n             k0, k1, k : kkem * kmac1, r0 : ctxt1 * (kkem * kmac1),\n             pk2 : pkey2, c2s : ctxt2, k2s : kkem * kmac2, t : tag}\n\npre = b{2} = false /\\ (glob A){2} = (glob A){m} /\\ (glob A){1} = (glob A){m}\n\n(pk1, sk1) <$ keygen1                 ( 1)  r <$ keygen1                           \n(pk2, sk2) <$ keygen2                 ( 2)  (pk, sk) <- r                          \n(pk, sk) <- ((pk1, pk2), (sk1, sk2))  ( 3)  pk0 <- pk                              \npk0 <- pk                             ( 4)  r0 <$ encaps1 pk0                      \n(c1, k10) <$ encaps1 pk0.`1           ( 5)  (c, k0) <- r0                          \n(c2, k2) <$ encaps2 pk0.`2            ( 6)  k1 <$ dkkem `*` dkmac1                 \nt <$ mac (k10.`2, k2.`2) (c1, c2)     ( 7)  sk0 <- sk                              \n(c, k0) <-                            ( 8)  c0 <- c                                \n  (((c1, c2), t), k10.`1 +^ k2.`1)    (  )                                         \nk1 <$ dkkem                           ( 9)  K1.Decaps_bot.sk <- sk0                \nb <$ {0,1}                            (10)  K1.Decaps_bot.cs <- c0                 \nsk0 <- sk                             (11)  pk1 <- pk                              \nc0 <- c                               (12)  c1 <- c                                \nXK.Decaps_bot.sk <- sk0               (13)  k <- if b then k1 else k0              \nXK.Decaps_bot.cs <- c0                (14)  B1.c1s <- c1                           \n                                      (15)  B1.k1b <- k                            \n                                      (16)  (pk2, B1.sk2) <$ keygen2               \n                                      (17)  (c2s, k2s) <$ encaps2 pk2              \n                                      (18)  t <$                                   \n                                      (  )    mac (B1.k1b.`2, k2s.`2) (B1.c1s, c2s)\n                                      (19)  B1.cs <- ((B1.c1s, c2s), t)            \n                                      (20)  k00 <- B1.k1b.`1 +^ k2s.`1             \n                                      (21)  k10 <$ dkkem                           \n                                      (22)  B1.b <$ {0,1}                          \n\npost =\n  (((pk{1}, c{1}, if b{1} then k1{1} else k0{1}).`1 =\n    ((pk1{2}, pk2{2}), B1.cs{2}, if B1.b{2} then k10{2} else k00{2}).`1 /\\\n    (pk{1}, c{1}, if b{1} then k1{1} else k0{1}).`2 =\n    ((pk1{2}, pk2{2}), B1.cs{2}, if B1.b{2} then k10{2} else k00{2}).`2 /\\\n    (pk{1}, c{1}, if b{1} then k1{1} else k0{1}).`3 =\n    ((pk1{2}, pk2{2}), B1.cs{2}, if B1.b{2} then k10{2} else k00{2}).`3) /\\\n   (glob A){1} = (glob A){2} /\\\n   XK.Decaps_bot.cs{1} = B1.cs{2} /\\\n   XK.Decaps_bot.sk{1} = (K1.Decaps_bot.sk{2}, B1.sk2{2}) /\\\n   B1.c1s{2} = K1.Decaps_bot.cs{2} /\\\n   decaps1 K1.Decaps_bot.sk{2} B1.c1s{2} = Some B1.k1b{2}) &&\n  forall (result_L result_R : unit) (A_L A_R : (glob A)),\n    result_L = result_R /\\\n    A_L = A_R /\\\n    XK.Decaps_bot.cs{1} = B1.cs{2} /\\\n    XK.Decaps_bot.sk{1} = (K1.Decaps_bot.sk{2}, B1.sk2{2}) /\\\n    B1.c1s{2} = K1.Decaps_bot.cs{2} /\\\n    decaps1 K1.Decaps_bot.sk{2} B1.c1s{2} = Some B1.k1b{2} =>\n    (true /\\\n     A_L = A_R /\\\n     XK.Decaps_bot.cs{1} = B1.cs{2} /\\\n     XK.Decaps_bot.sk{1} = (K1.Decaps_bot.sk{2}, B1.sk2{2}) /\\\n     B1.c1s{2} = K1.Decaps_bot.cs{2} /\\\n     decaps1 K1.Decaps_bot.sk{2} B1.c1s{2} = Some B1.k1b{2}) &&\n    forall (result_L0 result_R0 : bool) (A_L0 A_R0 : (glob A)),\n      result_L0 = result_R0 /\\\n      A_L0 = A_R0 /\\\n      XK.Decaps_bot.cs{1} = B1.cs{2} /\\\n      XK.Decaps_bot.sk{1} = (K1.Decaps_bot.sk{2}, B1.sk2{2}) /\\\n      B1.c1s{2} = K1.Decaps_bot.cs{2} /\\\n      decaps1 K1.Decaps_bot.sk{2} B1.c1s{2} = Some B1.k1b{2} =>\n      (result_L0 = b{1}) = (result_R0 = B1.b{2})\n","uuid":114,"changed":true}
+
+[2026-10-09 12:19:52] mcp__easycrypt__ec_step(swap{2} 16 -14.)
+  ⎿  (error) : line 2 (0-64): invalid last instruction
+     source: rnd; rnd; wp; rnd; rnd; wp; rnd{2}; wp; rnd; wp; rnd; rnd; skip.
+     Current goal
+       ... (79 more lines)
+
+[2026-10-09 12:19:59] mcp__easycrypt__ec_step(wp; rnd; rnd; wp; rnd; rnd; wp; rnd{2}; wp; rnd; wp; rnd; rnd; skip.)
+  ⎿  {"text":"Current goal\n\nType variables: <none>\n\nA(O : XK.DecOracle) : XK.Adv{-K1.Decaps_bot, -XK.Decaps_bot, -B1}\n&m: {}\ncorrect1: forall (pk : pkey1) (sk : skey1) (c : ctxt1) (k : kkem * kmac1),\n            (pk, sk) \\in keygen1 =>\n            (c, k) \\in encaps1 pk => decaps1 sk c = Some k\n------------------------------------------------------------------------\nforall &1 &2,\n  b{2} = false /\\ (glob A){2} = (glob A){m} /\\ (glob A){1} = (glob A){m} =>\n  (forall (rR : pkey1 * skey1), rR \\in keygen1 => rR = rR) &&\n  (forall (rR : pkey1 * skey1),\n     rR \\in keygen1 => mu1 keygen1 rR = mu1 keygen1 rR) &&\n  forall (pk1sk1L : pkey1 * skey1),\n    pk1sk1L \\in keygen1 =>\n    (pk1sk1L \\in keygen1) &&\n    pk1sk1L = pk1sk1L &&\n    (forall (pk2sk2R : pkey2 * skey2),\n       pk2sk2R \\in keygen2 => pk2sk2R = pk2sk2R) &&\n    (forall (pk2sk2R : pkey2 * skey2),\n       pk2sk2R \\in keygen2 => mu1 keygen2 pk2sk2R = mu1 keygen2 pk2sk2R) &&\n    forall (pk2sk2L : pkey2 * skey2),\n      pk2sk2L \\in keygen2 =>\n      (pk2sk2L \\in keygen2) &&\n      pk2sk2L = pk2sk2L &&\n      let pk2_R = pk2sk2L.`1 in\n      let sk2_R = pk2sk2L.`2 in\n      let pk_R = pk1sk1L.`1 in\n      let sk_R = pk1sk1L.`2 in\n      let pk_L = (pk1sk1L.`1, pk2sk2L.`1) in\n      let sk_L = (pk1sk1L.`2, pk2sk2L.`2) in\n      (forall (r0R : ctxt1 * (kkem * kmac1)),\n         r0R \\in encaps1 pk_R => r0R = r0R) &&\n      (forall (r0R : ctxt1 * (kkem * kmac1)),\n         r0R \\in encaps1 pk_R =>\n         mu1 (encaps1 pk_R) r0R = mu1 (encaps1 pk_L.`1) r0R) &&\n      forall (c1k10L : ctxt1 * (kkem * kmac1)),\n        c1k10L \\in encaps1 pk_L.`1 =>\n        (c1k10L \\in encaps1 pk_R) &&\n        c1k10L = c1k10L &&\n        let c1_L = c1k10L.`1 in\n        let k10_L = c1k10L.`2 in\n        let c_R = c1k10L.`1 in\n        is_lossless (dkkem `*` dkmac1) &&\n        forall (k1_0 : kkem * kmac1),\n          k1_0 \\in dkkem `*` dkmac1 =>\n          let k1b_R = if b{2} then k1_0 else c1k10L.`2 in\n          (forall (c2sk2sR : ctxt2 * (kkem * kmac2)),\n             c2sk2sR \\in encaps2 pk2_R => c2sk2sR = c2sk2sR) &&\n          (forall (c2sk2sR : ctxt2 * (kkem * kmac2)),\n             c2sk2sR \\in encaps2 pk2_R =>\n             mu1 (encaps2 pk2_R) c2sk2sR = mu1 (encaps2 pk_L.`2) c2sk2sR) &&\n          forall (c2k2L : ctxt2 * (kkem * kmac2)),\n            c2k2L \\in encaps2 pk_L.`2 =>\n            (c2k2L \\in encaps2 pk2_R) &&\n            c2k2L = c2k2L &&\n            let c2s_R = c2k2L.`1 in\n            let k2s_R = c2k2L.`2 in\n            let c2_L = c2k2L.`1 in\n            let k2_L = c2k2L.`2 in\n            (forall (tR : tag),\n               tR \\in mac (k1b_R.`2, k2s_R.`2) (c_R, c2s_R) => tR = tR) &&\n            (forall (tR : tag),\n               tR \\in mac (k1b_R.`2, k2s_R.`2) (c_R, c2s_R) =>\n               mu1 (mac (k1b_R.`2, k2s_R.`2) (c_R, c2s_R)) tR =\n               mu1 (mac (k10_L.`2, k2_L.`2) (c1_L, c2_L)) tR) &&\n            forall (tL : tag),\n              tL \\in mac (k10_L.`2, k2_L.`2) (c1_L, c2_L) =>\n              (tL \\in mac (k1b_R.`2, k2s_R.`2) (c_R, c2s_R)) &&\n              tL = tL &&\n              let cs_R = ((c_R, c2s_R), tL) in\n              let k00_R = k1b_R.`1 +^ k2s_R.`1 in\n              let c_L = ((c1_L, c2_L), tL) in\n              let k0_L = k10_L.`1 +^ k2_L.`1 in\n              (forall (k10R : kkem), k10R \\in dkkem => k10R = k10R) &&\n              (forall (k10R : kkem),\n                 k10R \\in dkkem => mu1 dkkem k10R = mu1 dkkem k10R) &&\n              forall (k1L : kkem),\n                k1L \\in dkkem =>\n                (k1L \\in dkkem) &&\n                k1L = k1L &&\n                (forall (bR : bool), bR \\in {0,1} => bR = bR) &&\n                forall (bL : bool),\n                  bL \\in {0,1} =>\n                  bL = bL &&\n                  (((pk_L, c_L, if bL then k1L else k0_L).`1 =\n                    ((pk_R, pk2_R), cs_R, if bL then k1L else k00_R).`1 /\\\n                    (pk_L, c_L, if bL then k1L else k0_L).`2 =\n                    ((pk_R, pk2_R), cs_R, if bL then k1L else k00_R).`2 /\\\n                    (pk_L, c_L, if bL then k1L else k0_L).`3 =\n                    ((pk_R, pk2_R), cs_R, if bL then k1L else k00_R).`3) /\\\n                   (glob A){1} = (glob A){2} /\\\n                   c_L = cs_R /\\\n                   sk_L = (sk_R, sk2_R) /\\\n                   c_R = c_R /\\ decaps1 sk_R c_R = Some k1b_R) &&\n                  forall (result_L result_R : unit) (A_L A_R : (glob A)),\n                    result_L = result_R /\\\n                    A_L = A_R /\\\n                    c_L = cs_R /\\\n                    sk_L = (sk_R, sk2_R) /\\\n                    c_R = c_R /\\ decaps1 sk_R c_R = Some k1b_R =>\n                    (true /\\\n                     A_L = A_R /\\\n                     c_L = cs_R /\\\n                     sk_L = (sk_R, sk2_R) /\\\n                     c_R = c_R /\\ decaps1 sk_R c_R = Some k1b_R) &&\n                    forall (result_L0 result_R0 : bool) (A_L0\n                      A_R0 : (glob A)),\n                      result_L0 = result_R0 /\\\n                      A_L0 = A_R0 /\\\n                      c_L = cs_R /\\\n                      sk_L = (sk_R, sk2_R) /\\\n                      c_R = c_R /\\ decaps1 sk_R c_R = Some k1b_R =>\n                      (result_L0 = bL) = (result_R0 = bL)\n","uuid":116,"changed":true}
+
+[2026-10-09 12:20:03] mcp__easycrypt__ec_step(move=> /> &2 r1 r1_in r2 r2_in r3 r3_in; split.)
+  ⎿  (error) : line 1 (10-12): invalid name: &2
+     source: move=> /> &2 r1 r1_in r2 r2_in r3 r3_in; split.
+     Current goal
+       ... (115 more lines)
+
+[2026-10-09 12:20:06] mcp__easycrypt__ec_step(move=> &1 &2 /> r1 r1_in r2 r2_in r3 r3_in; split.)
+  ⎿  (error) cannot clear _ that is/are used in the conclusion
+     source: move=> _ _ r4 r4_in t _ k _ b _.
+     Current goal
+       ... (34 more lines)
+
+[2026-10-09 12:20:08] ASSISTANT
+Nearly through the first hop; the remaining goal is just the correctness fact. Finishing it now.
+
+[2026-10-09 12:20:09] mcp__easycrypt__ec_step(move=> _ k11 _ r4 r4_in t _ k _ b _.)
+  ⎿  (error) : line 2 (29-34): this proof-term proves:
+     
+       r1 \in keygen1
+       ... (37 more lines)
+
+[2026-10-09 12:20:12] mcp__easycrypt__ec_step(by apply: (correct1 r1.`1 r1.`2 r3.`1 r3.`2); [case: r1 r1_in | case: r3 r3_in].)
+  ⎿  (error) : line 1 (0-80): cannot clear r1 that is used in r3_in
+     source: by apply: (correct1 r1.`1 r1.`2 r3.`1 r3.`2); [case: r1 r1_in | case: r3 r3_in].
+     Current goal
+       ... (31 more lines)
+
+[2026-10-09 12:20:15] mcp__easycrypt__ec_step(by apply: (correct1 r1.`1 r1.`2 r3.`1 r3.`2); smt().)
+  ⎿  {"text":"added lemma: `G0_B1'\nNo active proof.\n","uuid":121,"changed":true}
+
+[2026-10-09 12:20:51] ASSISTANT
+The real-key hop is proved. Next: the random-key hop (Game 1 versus B1's game with a random key), which needs the product-sampling conversion.
+
+[2026-10-09 12:20:58] mcp__easycrypt__ec_step(clone DProd.ProdSampling as PS1 with type t1 <- kkem, type t2 <- kmac1.)
+  ⎿  (error) : line 4 (7-46): [by]: cannot close goals
+     source: by symmetry; conseq PS1.sample_sample2.
+     Current goal
+       ... (9 more lines)
+
+[2026-10-09 12:21:01] mcp__easycrypt__ec_step(symmetry; conseq PS1.sample_sample2 => /#.)
+  ⎿  {"text":"added lemma: `sample2_sample'\nNo active proof.\n","uuid":126,"changed":true}
+
+[2026-10-09 12:21:07] mcp__easycrypt__ec_step(lemma G1_B1 (A <: XK.Adv {-XK.Decaps_bot, -K1.Decaps_bot, -B1, -G1}) &m :)
+  ⎿  {"text":"Current goal\n\nType variables: <none>\n\nA(O : XK.DecOracle) : XK.Adv{-K1.Decaps_bot, -XK.Decaps_bot, -G1, -B1}\n&m: {}\n------------------------------------------------------------------------\n&1 (left ) : {b, b' : bool, rkem, k0, k1 : kkem, rmac : kmac1, pk1 : pkey1,\n             k1s : kkem * kmac1, pk2 : pkey2, c2s : ctxt2,\n             k2s : kkem * kmac2, t : tag}\n&2 (right) : {b, b', b'0 : bool, k00, k10 : kkem, pk, pk0, pk1 : pkey1,\n             sk, sk0 : skey1, r : pkey1 * skey1, c, c0, c1 : ctxt1,\n             k0, k1, k : kkem * kmac1, r0 : ctxt1 * (kkem * kmac1),\n             pk2 : pkey2, c2s : ctxt2, k2s : kkem * kmac2, t : tag}\n\npre = b{2} = true /\\ (glob A){2} = (glob A){m} /\\ (glob A){1} = (glob A){m}\n\n(pk1, G1.sk1) <$ keygen1                ( 1)  r <$ keygen1                           \n(pk2, G1.sk2) <$ keygen2                ( 2)  (pk2, B1.sk2) <$ keygen2               \n(G1.c1s, k1s) <$ encaps1 pk1            ( 3)  (pk, sk) <- r                          \nrkem <$ dkkem                           ( 4)  pk0 <- pk                              \nrmac <$ dkmac1                          ( 5)  r0 <$ encaps1 pk0                      \nG1.r1 <- (rkem, rmac)                   ( 6)  (c, k0) <- r0                          \n(c2s, k2s) <$ encaps2 pk2               ( 7)  k1 <$ dkkem `*` dkmac1                 \nt <$                                    ( 8)  sk0 <- sk                              \n  mac (G1.r1.`2, k2s.`2) (G1.c1s, c2s)  (  )                                         \nG1.cs <- ((G1.c1s, c2s), t)             ( 9)  c0 <- c                                \nk0 <- G1.r1.`1 +^ k2s.`1                (10)  K1.Decaps_bot.sk <- sk0                \nk1 <$ dkkem                             (11)  K1.Decaps_bot.cs <- c0                 \nb <$ {0,1}                              (12)  pk1 <- pk                              \n                                        (13)  c1 <- c                                \n                                        (14)  k <- if b then k1 else k0              \n                                        (15)  B1.c1s <- c1                           \n                                        (16)  B1.k1b <- k                            \n                                        (17)  (c2s, k2s) <$ encaps2 pk2              \n                                        (18)  t <$                                   \n                                        (  )    mac (B1.k1b.`2, k2s.`2) (B1.c1s, c2s)\n                                        (19)  B1.cs <- ((B1.c1s, c2s), t)            \n                                        (20)  k00 <- B1.k1b.`1 +^ k2s.`1             \n                                        (21)  k10 <$ dkkem                           \n                                        (22)  B1.b <$ {0,1}                          \n\npost =\n  ((((pk1{1}, pk2{1}), G1.cs{1}, if b{1} then k1{1} else k0{1}).`1 =\n    ((pk1{2}, pk2{2}), B1.cs{2}, if B1.b{2} then k10{2} else k00{2}).`1 /\\\n    ((pk1{1}, pk2{1}), G1.cs{1}, if b{1} then k1{1} else k0{1}).`2 =\n    ((pk1{2}, pk2{2}), B1.cs{2}, if B1.b{2} then k10{2} else k00{2}).`2 /\\\n    ((pk1{1}, pk2{1}), G1.cs{1}, if b{1} then k1{1} else k0{1}).`3 =\n    ((pk1{2}, pk2{2}), B1.cs{2}, if B1.b{2} then k10{2} else k00{2}).`3) /\\\n   (glob A){1} = (glob A){2} /\\\n   G1.cs{1} = B1.cs{2} /\\\n   G1.sk1{1} = K1.Decaps_bot.sk{2} /\\\n   G1.sk2{1} = B1.sk2{2} /\\\n   G1.c1s{1} = B1.c1s{2} /\\\n   B1.c1s{2} = K1.Decaps_bot.cs{2} /\\ G1.r1{1} = B1.k1b{2}) &&\n  forall (result_L result_R : unit) (A_L A_R : (glob A)),\n    result_L = result_R /\\\n    A_L = A_R /\\\n    G1.cs{1} = B1.cs{2} /\\\n    G1.sk1{1} = K1.Decaps_bot.sk{2} /\\\n    G1.sk2{1} = B1.sk2{2} /\\\n    G1.c1s{1} = B1.c1s{2} /\\\n    B1.c1s{2} = K1.Decaps_bot.cs{2} /\\ G1.r1{1} = B1.k1b{2} =>\n    (true /\\\n     A_L = A_R /\\\n     G1.cs{1} = B1.cs{2} /\\\n     G1.sk1{1} = K1.Decaps_bot.sk{2} /\\\n     G1.sk2{1} = B1.sk2{2} /\\\n     G1.c1s{1} = B1.c1s{2} /\\\n     B1.c1s{2} = K1.Decaps_bot.cs{2} /\\ G1.r1{1} = B1.k1b{2}) &&\n    forall (result_L0 result_R0 : bool) (A_L0 A_R0 : (glob A)),\n      result_L0 = result_R0 /\\\n      A_L0 = A_R0 /\\\n      G1.cs{1} = B1.cs{2} /\\\n      G1.sk1{1} = K1.Decaps_bot.sk{2} /\\\n      G1.sk2{1} = B1.sk2{2} /\\\n      G1.c1s{1} = B1.c1s{2} /\\\n      B1.c1s{2} = K1.Decaps_bot.cs{2} /\\ G1.r1{1} = B1.k1b{2} =>\n      (result_L0 = b{1}) = (result_R0 = B1.b{2})\n","uuid":137,"changed":true}
+
+[2026-10-09 12:21:12] mcp__easycrypt__ec_step(seq 5 7 : (={glob A} /\ pk1{1} = pk{2} /\ G1.sk1{1} = sk{2} /\ pk2{1} = pk2{2} /\ G1.sk2{1} = B1.sk2…)
+  ⎿  (error) : line 6 (0-10): [by]: cannot close goals
+     source: by auto.
+     Current goal (remaining: 2)
+       ... (34 more lines)
+
+[2026-10-09 12:21:15] mcp__easycrypt__ec_step(by auto => /> r1 _ r2 _ r3 _ r; case: r.)
+  ⎿  {"text":"added lemma: `G1_B1'\nNo active proof.\n","uuid":144,"changed":true}
+
+[2026-10-09 12:21:30] ASSISTANT
+The second hop is done. Now the XOR re-randomization step (Game 1 to Game 2), which uses the bijection r ↦ r ⊕ k*_kem,2.
+
+[2026-10-09 12:21:36] mcp__easycrypt__ec_step(lemma xorKr (x k : kkem) : (x +^ k) +^ k = x.)
+  ⎿  (error) added lemma: `xorKr'
+     : line 15 (0-27): invalid last instruction
+     source: wp; rnd; rnd; wp; rnd; rnd.
+       ... (67 more lines)
+
+[2026-10-09 12:21:40] mcp__easycrypt__ec_step(rnd; rnd; wp; rnd; wp; rnd.)
+  ⎿  (error) : line 4 (45-56): nothing to rewrite
+     source: move=> _; split; first by move=> r _; rewrite dkkem_funi.
+     Current goal
+       ... (20 more lines)
+
+[2026-10-09 12:21:43] mcp__easycrypt__ec_step(move=> _; split; first by move=> r _; apply dkkem_funi.)
+  ⎿  {"text":"added lemma: `G1_G2'\nNo active proof.\n","uuid":162,"changed":true}
+
+[2026-10-09 12:22:13] ASSISTANT
+The XOR step is proved. Next the up-to-bad step (Game 2 to Game 3), which bounds the difference by the probability that A submits a MAC forgery.
+
+[2026-10-09 12:22:17] mcp__easycrypt__ec_step(lemma G2_G3_equiv (A <: XK.Adv {-G2, -G3}) :)
+  ⎿  {"text":"Current goal (remaining: 4)\n\nType variables: <none>\n\nA(O : XK.DecOracle) : XK.Adv{-G2, -G3}\na1_ll: forall (O <: XK.DecOracle{-A}),\n         islossless O.decaps => islossless A(O).a1\na2_ll: forall (O <: XK.DecOracle{-A}), islossless A(O).a2\n------------------------------------------------------------------------\npre =\n  !G3.bad{2} /\\\n  arg{1} = arg{2} /\\\n  G2.cs{1} = G3.cs{2} /\\\n  G2.sk1{1} = G3.sk1{2} /\\\n  G2.sk2{1} = G3.sk2{2} /\\ G2.c1s{1} = G3.c1s{2} /\\ G2.r1{1} = G3.r1{2}\n\n    G2(A).O.decaps ~ G3(A).O.decaps \n\npost =\n  !G3.bad{2} =>\n  res{1} = res{2} /\\\n  G2.cs{1} = G3.cs{2} /\\\n  G2.sk1{1} = G3.sk1{2} /\\\n  G2.sk2{1} = G3.sk2{2} /\\ G2.c1s{1} = G3.c1s{2} /\\ G2.r1{1} = G3.r1{2}\n","uuid":168,"changed":true}
+
+[2026-10-09 12:22:20] mcp__easycrypt__ec_step(+ proc; if => //; first by auto.)
+  ⎿  (error) : line 2 (41-42): nothing to introduce
+     source: if{2}; first by auto => /> &1 &2 _ _ _ _; rewrite /xtm_dec /#.
+     Current goal (remaining: 4)
+       ... (48 more lines)
+
+[2026-10-09 12:22:23] mcp__easycrypt__ec_step(  if{2}; first by auto => /> &1 &2; rewrite /xtm_dec /#.)
+  ⎿  (error) : line 2 (0-10): [by]: cannot close goals
+     source: by auto.
+     Current goal (remaining: 4)
+       ... (37 more lines)
+
+[2026-10-09 12:22:25] mcp__easycrypt__ec_step(  by auto => /> /#.)
+  ⎿  {"text":"Current goal (remaining: 3)\n\nType variables: <none>\n\nA(O : XK.DecOracle) : XK.Adv{-G2, -G3}\na1_ll: forall (O <: XK.DecOracle{-A}),\n         islossless O.decaps => islossless A(O).a1\na2_ll: forall (O <: XK.DecOracle{-A}), islossless A(O).a2\n------------------------------------------------------------------------\nforall &2, G3.bad{2} => islossless G2(A).O.decaps\n","uuid":171,"changed":true}
+
+[2026-10-09 12:22:28] mcp__easycrypt__ec_step(+ by move=> &2 _; proc; auto.)
+  ⎿  {"text":"Current goal\n\nType variables: <none>\n\nA(O : XK.DecOracle) : XK.Adv{-G2, -G3}\na1_ll: forall (O <: XK.DecOracle{-A}),\n         islossless O.decaps => islossless A(O).a1\na2_ll: forall (O <: XK.DecOracle{-A}), islossless A(O).a2\n------------------------------------------------------------------------\nforall (pk1sk1L : pkey1 * skey1),\n  pk1sk1L \\in keygen1 =>\n  forall (pk2sk2L : pkey2 * skey2),\n    pk2sk2L \\in keygen2 =>\n    forall (c1sk1sL : ctxt1 * (kkem * kmac1)),\n      c1sk1sL \\in encaps1 pk1sk1L.`1 =>\n      forall (rkemL : kkem),\n        rkemL \\in dkkem =>\n        forall (rmacL : kmac1),\n          rmacL \\in dkmac1 =>\n          forall (c2sk2sL : ctxt2 * (kkem * kmac2)),\n            c2sk2sL \\in encaps2 pk2sk2L.`1 =>\n            forall (tL : tag),\n              tL \\in mac (rmacL, c2sk2sL.`2.`2) (c1sk1sL.`1, c2sk2sL.`1) =>\n              forall (k1L : kkem),\n                k1L \\in dkkem =>\n                forall (bL : bool),\n                  bL \\in {0,1} =>\n                  forall (A_L A_R : (glob A)) (bad_R : bool),\n                    (!bad_R => A_L = A_R) =>\n                    forall (result_L result_R : bool) (A_L0 A_R0 : (glob A)),\n                      (!bad_R => result_L = result_R /\\ A_L0 = A_R0) =>\n                      !bad_R => (result_L = bL) = (result_R = bL)\n","uuid":174,"changed":true}
+
+[2026-10-09 12:22:37] mcp__easycrypt__ec_step(smt().)
+  ⎿  (error) added lemma: `G2_G3_equiv'
+     : line 22 (0-116): [by]: cannot close goals
+     source: by have : Pr[G3(A).main() @ &m : res /\ G3.bad] <= Pr[G3(A).main() @ &m : G3.bad] by rewrite Pr[mu_sub] /#; smt().
+       ... (18 more lines)
+
+[2026-10-09 12:22:40] ASSISTANT
+The up-to-bad equivalence is proved; just the real-arithmetic wrap-up remains.
+
+[2026-10-09 12:22:41] mcp__easycrypt__ec_step(  move=> h1; have h2 : Pr[G3(A).main() @ &m : res /\ G3.bad] <= Pr[G3(A).main() @ &m : G3.bad].)
+  ⎿  {"text":"added lemma: `G2_G3'\nNo active proof.\n","uuid":194,"changed":true}
+
+[2026-10-09 12:23:08] ASSISTANT
+Now the Game 3 to Game 4 step: the challenge key is uniform in both branches, so the bit can be drawn after the adversary finishes. This needs a case split on the bit.
+
+[2026-10-09 12:23:13] mcp__easycrypt__ec_step(lemma G3_G4_equiv (A <: XK.Adv {-G3, -G4}) :)
+  ⎿  (error) : line 7 (0) to line 8 (87): The module A can write A (add restriction A to A, or A to A)
+     source: call (: ={glob A} /\ G3.cs{1} = G4.cs{2} /\ G3.sk1{1} = G4.sk1{2} /\ G3.sk2{1} = G4.sk2{2}
+             /\ G3.c1s{1} = G4.c1s{2} /\ G3.r1{1}.`2 = G4.rmac{2} /\ G3.bad{1} = G4.bad{2}).
+       ... (33 more lines)
+
+[2026-10-09 12:23:19] mcp__easycrypt__ec_step(call (: G3.cs{1} = G4.cs{2} /\ G3.sk1{1} = G4.sk1{2} /\ G3.sk2{1} = G4.sk2{2})
+  ⎿  (error) : line 9 (4-13): invalid range: :[[10;10]]
+     source: swap{2} 10 -4.
+     Current goal
+       ... (62 more lines)
+
+[2026-10-09 12:23:24] mcp__easycrypt__ec_step(swap{2} 9 -4.)
+  ⎿  {"text":"added lemma: `G3_G4_equiv'\nNo active proof.\n","uuid":209,"changed":true}
+
+[2026-10-09 12:23:32] mcp__easycrypt__ec_step(lemma G3_G4_res (A <: XK.Adv {-G3, -G4}) &m :)
+  ⎿  (error) added lemma: `G3_G4_res'
+     added lemma: `G3_G4_bad'
+     : line 17 (0-34): [by]: cannot close goals
+       ... (17 more lines)
+
+[2026-10-09 12:23:36] mcp__easycrypt__ec_step(+ by move=> /> b; rewrite dbool1E /pred1 /#.)
+  ⎿  (error) parse error
+     Current goal
+     
+       ... (27 more lines)
+
+[2026-10-09 12:23:41] mcp__easycrypt__ec_step(call (a2_ll (<:G4(A).O)).)
+  ⎿  {"text":"added lemma: `G4_half'\nNo active proof.\n","uuid":227,"changed":true}
+
+[2026-10-09 12:23:45] ASSISTANT
+Game 4 gives exactly one half. The last reduction is Game 4 against the MAC experiment with B3; then I can assemble the main theorem for the K1 case.
+
+[2026-10-09 12:23:52] mcp__easycrypt__ec_step(lemma G4_B3 (A <: XK.Adv {-G4, -B3, -M.OT_sEUF}) &m :)
+  ⎿  (error) : line 6 (0) to line 11 (98): invalid last instruction
+     source: wp; call (: G4.cs{1} = B3.cs{2} /\ G4.sk1{1} = B3.sk1{2} /\ G4.sk2{1} = B3.sk2{2}
+                 /\ G4.c1s{1} = B3.c1s{2} /\ G4.rmac{1} = M.OT_sEUF.k1{2} /\ !M.OT_sEUF.b{2}
+       ... (49 more lines)
+
+[2026-10-09 12:24:10] mcp__easycrypt__ec_step(rnd{1}; wp.)
+  ⎿  (error) : line 17 (0-35): invalid first instruction
+     source: sp; if{2}; last by auto => /> /#.
+     Current goal (remaining: 2)
+       ... (69 more lines)
+
+[2026-10-09 12:24:14] mcp__easycrypt__ec_step(  sp 1 1; if{2}; last by auto => /> /#.)
+  ⎿  (error) : line 2 (0-30): invalid first instruction
+     source: sp; if{2}; by auto => /> /#.
+     Current goal (remaining: 2)
+       ... (69 more lines)
+
+[2026-10-09 12:24:16] mcp__easycrypt__ec_step(  sp 0 5; if{2}; by auto => /> /#.)
+  ⎿  {"text":"Current goal\n\nType variables: <none>\n\nA(O : XK.DecOracle) : XK.Adv{-M.OT_sEUF, -G4, -B3}\n&m: {}\n------------------------------------------------------------------------\n&1 (left ) : {b, b' : bool, k : kkem, pk1 : pkey1, k1s : kkem * kmac1,\n             pk2 : pkey2, c2s : ctxt2, k2s : kkem * kmac2, t : tag}\n&2 (right) : {b' : bool, k : kkem, k1s : kkem * kmac1, t, t', t0 : tag,\n             m, m' : ctxt1 * ctxt2, ka, ka' : kmac1 * kmac2}\n\npre = (glob A){2} = (glob A){m} /\\ (glob A){1} = (glob A){m}\n\nG4.bad <- false                        ( 1)  M.OT_sEUF.qV <- 0                    \n(pk1, G4.sk1) <$ keygen1               ( 2)  M.OT_sEUF.k1 <$ dkmac1               \n(pk2, G4.sk2) <$ keygen2               ( 3)  M.OT_sEUF.k2 <$ dkmac2               \n(G4.c1s, k1s) <$ encaps1 pk1           ( 4)  B3.forgery <- None<:(ctxt1 * ctxt2) *\n                                       (  )    tag * (kmac1 * kmac2)>             \nG4.rmac <$ dkmac1                      ( 5)  (B3.pk1, B3.sk1) <$ keygen1          \n(c2s, k2s) <$ encaps2 pk2              ( 6)  (B3.pk2, B3.sk2) <$ keygen2          \nt <$                                   ( 7)  (B3.c1s, k1s) <$ encaps1 B3.pk1      \n  mac (G4.rmac, k2s.`2) (G4.c1s, c2s)  (  )                                       \nG4.cs <- ((G4.c1s, c2s), t)            ( 8)  (B3.c2s, B3.k2s) <$ encaps2 B3.pk2   \nk <$ dkkem                             ( 9)  (m, M.OT_sEUF.b, ka) <-              \n                                       (  )    ((B3.c1s, B3.c2s), false,          \n                                       (  )     (witness<:kmac1>, B3.k2s.`2))     \n                                       (10)  t <$                                 \n                                       (  )    mac                                \n                                       (  )      (M.mkkey M.OT_sEUF.b M.OT_sEUF.k1\n                                       (  )         M.OT_sEUF.k2 ka) m            \n                                       (11)  t0 <- t                              \n                                       (12)  B3.cs <- ((B3.c1s, B3.c2s), t0)      \n                                       (13)  k <$ dkkem                           \n\npost =\n  ((((pk1{1}, pk2{1}), G4.cs{1}, k{1}).`1 =\n    ((B3.pk1{2}, B3.pk2{2}), B3.cs{2}, k{2}).`1 /\\\n    ((pk1{1}, pk2{1}), G4.cs{1}, k{1}).`2 =\n    ((B3.pk1{2}, B3.pk2{2}), B3.cs{2}, k{2}).`2 /\\\n    ((pk1{1}, pk2{1}), G4.cs{1}, k{1}).`3 =\n    ((B3.pk1{2}, B3.pk2{2}), B3.cs{2}, k{2}).`3) /\\\n   (glob A){1} = (glob A){2} /\\\n   G4.cs{1} = B3.cs{2} /\\\n   G4.sk1{1} = B3.sk1{2} /\\\n   G4.sk2{1} = B3.sk2{2} /\\\n   G4.c1s{1} = B3.c1s{2} /\\\n   G4.rmac{1} = M.OT_sEUF.k1{2} /\\\n   !M.OT_sEUF.b{2} /\\\n   (G4.bad{1} <=>\n    B3.forgery{2} <> None<:(ctxt1 * ctxt2) * tag * (kmac1 * kmac2)>) /\\\n   (B3.forgery{2} <> None<:(ctxt1 * ctxt2) * tag * (kmac1 * kmac2)> =>\n    mvf (M.OT_sEUF.k1{2}, (oget B3.forgery{2}).`3.`2) (oget B3.forgery{2}).`1\n      (oget B3.forgery{2}).`2 /\\\n    ((oget B3.forgery{2}).`1, (oget B3.forgery{2}).`2) <>\n    (B3.cs{2}.`1, B3.cs{2}.`2))) &&\n  forall (result_L result_R : unit) (A_L : (glob A)) (bad_L : bool)\n    (A_R : (glob A)) (forgery_R : ((ctxt1 * ctxt2) * tag * (kmac1 *\n    kmac2)) option),\n    result_L = result_R /\\\n    A_L = A_R /\\\n    G4.cs{1} = B3.cs{2} /\\\n    G4.sk1{1} = B3.sk1{2} /\\\n    G4.sk2{1} = B3.sk2{2} /\\\n    G4.c1s{1} = B3.c1s{2} /\\\n    G4.rmac{1} = M.OT_sEUF.k1{2} /\\\n    !M.OT_sEUF.b{2} /\\\n    (bad_L <=> forgery_R <> None<:(ctxt1 * ctxt2) * tag * (kmac1 * kmac2)>) /\\\n    (forgery_R <> None<:(ctxt1 * ctxt2) * tag * (kmac1 * kmac2)> =>\n     mvf (M.OT_sEUF.k1{2}, (oget forgery_R).`3.`2) (oget forgery_R).`1\n       (oget forgery_R).`2 /\\\n     ((oget forgery_R).`1, (oget forgery_R).`2) <> (B3.cs{2}.`1, B3.cs{2}.`2)) =>\n    (true /\\\n     A_L = A_R /\\\n     G4.cs{1} = B3.cs{2} /\\\n     G4.sk1{1} = B3.sk1{2} /\\\n     G4.sk2{1} = B3.sk2{2} /\\\n     G4.c1s{1} = B3.c1s{2} /\\\n     G4.rmac{1} = M.OT_sEUF.k1{2} /\\\n     !M.OT_sEUF.b{2} /\\\n     (bad_L <=> forgery_R <> None<:(ctxt1 * ctxt2) * tag * (kmac1 * kmac2)>) /\\\n     (forgery_R <> None<:(ctxt1 * ctxt2) * tag * (kmac1 * kmac2)> =>\n      mvf (M.OT_sEUF.k1{2}, (oget forgery_R).`3.`2) (oget forgery_R).`1\n        (oget forgery_R).`2 /\\\n      ((oget forgery_R).`1, (oget forgery_R).`2) <>\n      (B3.cs{2}.`1, B3.cs{2}.`2))) &&\n    forall (result_L0 result_R0 : bool) (A_L0 A_R0 : (glob A)),\n      result_L0 = result_R0 /\\\n      A_L0 = A_R0 /\\\n      G4.cs{1} = B3.cs{2} /\\\n      G4.sk1{1} = B3.sk1{2} /\\\n      G4.sk2{1} = B3.sk2{2} /\\\n      G4.c1s{1} = B3.c1s{2} /\\\n      G4.rmac{1} = M.OT_sEUF.k1{2} /\\\n      !M.OT_sEUF.b{2} /\\\n      (bad_L <=> forgery_R <> None<:(ctxt1 * ctxt2) * tag * (kmac1 * kmac2)>) /\\\n      (forgery_R <> None<:(ctxt1 * ctxt2) * tag * (kmac1 * kmac2)> =>\n       mvf (M.OT_sEUF.k1{2}, (oget forgery_R).`3.`2) (oget forgery_R).`1\n         (oget forgery_R).`2 /\\\n       ((oget forgery_R).`1, (oget forgery_R).`2) <>\n       (B3.cs{2}.`1, B3.cs{2}.`2)) =>\n      let tpl = oget forgery_R in\n      let m'_R = tpl.`1 in\n      let t'_R = tpl.`2 in\n      forall (b0 : bool),\n        b0 \\in {0,1} =>\n        bad_L =>\n        mvf (M.mkkey M.OT_sEUF.b{2} M.OT_sEUF.k1{2} M.OT_sEUF.k2{2} tpl.`3)\n          m'_R t'_R /\\\n        (m'_R, t'_R) <> (m{2}, t{2})\n","uuid":239,"changed":true}
+
+[2026-10-09 12:24:29] mcp__easycrypt__ec_step(swap{2} 2 5.)
+  ⎿  {"text":"added lemma: `G4_B3'\nNo active proof.\n","uuid":243,"changed":true}
+
+[2026-10-09 12:24:46] ASSISTANT
+The K1-case chain is complete: all five hops are proved. I'll now add the losslessness facts for B1 and assemble Theorem 1 (K1 case) from the hops.
+
+[2026-10-09 12:24:52] mcp__easycrypt__ec_step(lemma B1_a1_ll (A <: XK.Adv {-B1}) (O <: K1.DecOracle {-B1, -A}) :)
+  ⎿  (error) : line 7 (0-53): invalid last instruction
+     source: + by proc; if; [auto | if; [auto | call O_ll; auto]].
+     Current goal (remaining: 2)
+       ... (15 more lines)
+
+[2026-10-09 12:25:00] mcp__easycrypt__ec_step(+ by proc; if; [auto | wp; if; [auto | call O_ll; auto]].)
+  ⎿  (error) : line 2 (0-55): cannot prove goal (strict)
+     source: auto => />; smt(keygen2_ll encaps2_ll mac_ll dkkem_ll).
+     Current goal
+       ... (26 more lines)
+
+[2026-10-09 12:25:09] mcp__easycrypt__ec_step(islossless; smt(keygen2_ll encaps2_ll mac_ll dkkem_ll).)
+  ⎿  {"text":"added lemma: `B1_a1_ll'\nNo active proof.\n","uuid":250,"changed":true}
+
+[2026-10-09 12:25:17] mcp__easycrypt__ec_step(lemma B1_a2_ll (A <: XK.Adv {-B1}) (O <: K1.DecOracle {-B1, -A}) :)
+  ⎿  {"text":"added lemma: `B1_a2_ll'\nadded lemma: `K1_B1_ll'\nNo active proof.\n","uuid":265,"changed":true}
+
+[2026-10-09 12:25:24] mcp__easycrypt__ec_step(lemma Theorem1_K1 (A <: XK.Adv {-XK.Decaps_bot, -K1.Decaps_bot, -B1, -B3, -G1, -G2, -G3, -G4, -M.OT_…)
+  ⎿  (error) parse error
+     Current goal
+     
+       ... (14 more lines)
+
+[2026-10-09 12:25:28] mcp__easycrypt__ec_step(have hsplit := K1.IND_CCA_split K1S (B1(A)) &m (K1_B1_ll A false &m a1_ll a2_ll).)
+  ⎿  {"text":"added lemma: `Theorem1_K1'\nNo active proof.\n","uuid":279,"changed":true}
+
+[2026-10-09 12:25:31] ASSISTANT
+Theorem 1 for the K1 case is fully proved in the session. I'll now write all the proof scripts into the file and re-check it from scratch, then do the symmetric K2 case.
+
+[2026-10-09 12:26:38] Bash(python3 - <<'PYEOF')
+  ⎿  ok
+     963:end Case1.
+     963 XtM.ec
+
+[2026-10-09 12:26:42] Bash(time easycrypt compile XtM.ec 2>&1 | tail -15)
+  ⎿                                                     [warning] [XtM.ec:-1] running on OCaml 5.3.0: OCaml 5.0-5.3 have a garbage-collector regression (OCaml issue #13643) that can cause severe memory blowup in EasyCrypt; please upgrade to OCaml >= 5.4
+     [-] [0015] 3.4% (-1.0B / [frag -1.0B])[\] [0016] 3.5% (-1.0B / [frag -1.0B])[|] [0021] 4.3% (-1.0B / [frag -1.0B])[/] [0023] 4.4% (-1.0B / [frag -1.0B])[-] [0026] 4.7% (-1.0B / [frag -1.0B])[\] [0032] 5.2% (-1.0B / [frag -1.0B])[|] [0036] 5.4% (-1.0B / [frag -1.0B])[/] [0042] 6.0% (-1.0B / [frag -1.0B])[-] [0064] 7.3% (-1.0B / [frag -1.0B])[\] [0084] 8.8% (-1.0B / [frag -1.0B])[|] [0103] 10.3% (-1.0B / [frag -1.0B])[/] [0113] 11.2% (-1.0B / [frag -1.0B])[-] [0117] 11.8% (-1.0B / [frag -1.0B])[\] [0118] 11.9% (-1.0B / [frag -1.0B])[|] [0119] 11.9% (-1.0B / [frag -1.0B])[/] [0120] 12.0% (-1.0B / [frag -1.0B])[-] [0121] 12.0% (-1.0B / [frag -1.0B])[\] [0122] 12.1% (-1.0B / [frag -1.0B])[|] [0123] 12.3% (-1.0B / [frag -1.0B])[/] [0124] 12.4% (-1.0B / [frag -1.0B])[-] [0125] 12.6% (-1.0B / [frag -1.0B])[\] [0126] 12.6% (-1.0B / [frag -1.0B])[|] [0129] 13.2% (-1.0B / [frag -1.0B])[/] [0130] 13.2% (-1.0B / [frag -1.0B])[-] [0131] 13.4% (-1.0B / [frag -1.0B])[\] [0132] 13.4% (-1.0B / [frag -1.0B])[|] [0133] 13.5% (-1.0B / [frag -1.0B])[/] [0139] 14.4% (-1.0B / [frag -1.0B])[-] [0140] 14.5% (-1.0B / [frag -1.0B])[\] [0141] 14.5% (-1.0B / [frag -1.0B])[|] [0142] 14.6% (-1.0B / [frag -1.0B])[/] [0143] 14.8% (-1.0B / [frag -1.0B])[-] [0144] 14.9% (-1.0B / [frag -1.0B])[\] [0145] 15.2% (-1.0B / [frag -1.0B])[|] [0146] 15.2% (-1.0B / [frag -1.0B])[/] [0152] 16.3% (-1.0B / [frag -1.0B])[-] [0153] 16.3% (-1.0B / [frag -1.0B])[\] [0154] 16.5% (-1.0B / [frag -1.0B])[|] [0155] 16.6% (-1.0B / [frag -1.0B])[/] [0156] 16.7% (-1.0B / [frag -1.0B])[-] [0157] 16.8% (-1.0B / [frag -1.0B])[\] [0158] 16.9% (-1.0B / [frag -1.0B])[|] [0159] 17.0% (-1.0B / [frag -1.0B])[/] [0160] 17.1% (-1.0B / [frag -1.0B])[-] [0162] 17.1% (-1.0B / [frag -1.0B])[\] [0169] 18.4% (-1.0B / [frag -1.0B])[|] [0171] 18.5% (-1.0B / [frag -1.0B])[/] [0173] 18.6% (-1.0B / [frag -1.0B])[-] [0174] 18.7% (-1.0B / [frag -1.0B])[\] [0176] 18.8% (-1.0B / [frag -1.0B])[|] [0177] 18.9% (-1.0B / [frag -1.0B])[/] [0182] 19.8% (-1.0B / [frag -1.0B])[-] [0186] 20.1% (-1.0B / [frag -1.0B])[\] [0194] 21.1% (-1.0B / [frag -1.0B])[|] [0223] 23.0% (-1.0B / [frag -1.0B])[/] [0225] 23.0% (-1.0B / [frag -1.0B])[-] [0233] 24.3% (-1.0B / [frag -1.0B])[\] [0235] 24.4% (-1.0B / [frag -1.0B])[|] [0236] 24.5% (-1.0B / [frag -1.0B])[/] [0238] 24.6% (-1.0B / [frag -1.0B])[-] [0239] 24.7% (-1.0B / [frag -1.0B])[\] [0240] 24.8% (-1.0B / [frag -1.0B])[|] [0241] 24.9% (-1.0B / [frag -1.0B])[/] [0243] 25.0% (-1.0B / [frag -1.0B])[-] [0245] 25.1% (-1.0B / [frag -1.0B])[\] [0246] 25.2% (-1.0B / [frag -1.0B])[|] [0247] 25.3% (-1.0B / [frag -1.0B])[/] [0250] 25.5% (-1.0B / [frag -1.0B])[-] [0252] 25.6% (-1.0B / [frag -1.0B])[\] [0253] 25.7% (-1.0B / [frag -1.0B])[|] [0255] 25.8% (-1.0B / [frag -1.0B])[/] [0256] 25.9% (-1.0B / [frag -1.0B])[-] [0259] 26.3% (-1.0B / [frag -1.0B])[\] [0261] 26.4% (-1.0B / [frag -1.0B])[|] [0262] 26.6% (-1.0B / [frag -1.0B])[/] [0263] 26.8% (-1.0B / [frag -1.0B])[-] [0265] 26.9% (-1.0B / [frag -1.0B])[\] [0266] 27.1% (-1.0B / [frag -1.0B])[|] [0268] 27.2% (-1.0B / [frag -1.0B])[/] [0270] 27.3% (-1.0B / [frag -1.0B])[-] [0271] 27.4% (-1.0B / [frag -1.0B])[\] [0272] 27.6% (-1.0B / [frag -1.0B])[|] [0274] 27.7% (-1.0B / [frag -1.0B])[/] [0275] 27.9% (-1.0B / [frag -1.0B])[-] [0278] 28.2% (-1.0B / [frag -1.0B])[\] [0280] 28.4% (-1.0B / [frag -1.0B])[|] [0281] 28.6% (-1.0B / [frag -1.0B])[/] [0283] 28.7% (-1.0B / [frag -1.0B])[-] [0291] 29.4% (-1.0B / [frag -1.0B])[\] [0298] 29.8% (-1.0B / [frag -1.0B])[|] [0308] 30.5% (-1.0B / [frag -1.0B])[/] [0316] 31.1% (-1.0B / [frag -1.0B])[-] [0334] 32.1% (-1.0B / [frag -1.0B])[\] [0352] 33.1% (-1.0B / [frag -1.0B])[|] [0363] 34.9% (-1.0B / [frag -1.0B])[/] [0386] 36.9% (-1.0B / [frag -1.0B])[-] [0392] 37.9% (-1.0B / [frag -1.0B])[\] [0437] 41.6% (-1.0B / [frag -1.0B])[|] [0483] 45.3% (-1.0B / [frag -1.0B])[/] [0535] 49.6% (-1.0B / [frag -1.0B])[-] [0584] 53.5% (-1.0B / [frag -1.0B])[\] [0634] 57.3% (-1.0B / [frag -1.0B])[|] [0700] 63.0% (-1.0B / [frag -1.0B])                                                                                                      [critical] [XtM.ec: line 706 (63-65)] parse error
+     [/] [0700] 63.0% (-1.0B / [frag -1.0B])[-] [0700] 63.0% (-1.0B / [frag -1.0B])
+       ... (4 more lines)
+
+[2026-10-09 12:26:46] Bash(sed -n 700,712p XtM.ec)
+  ⎿  (* ------------------------------------------------------------------------ *)
+     (* The game hops                                                            *)
+     (* ------------------------------------------------------------------------ *)
+       ... (9 more lines)
+
+[2026-10-09 12:26:53] Bash(grep -n '[^ ]\*)' XtM.ec | grep -v '^\s*(\*' | head; sed -i 's/encapsulated by c1\*); with a random …)
+  ⎿  706:   Game 0 (this uses the correctness of K1: Decaps_1(sk1, c1*) is the key
+     707:   encapsulated by c1*); with a random one, exactly in Game 1.              *)
+     [warning] [XtM.ec:-1] running on OCaml 5.3.0: OCaml 5.0-5.3 have a garbage-collector regression (OCaml issue #13643) that can cause severe memory blowup in EasyCrypt; please upgrade to OCaml >= 5.4
+
+[2026-10-09 12:27:00] Bash(sed -n 704,708p XtM.ec; easycrypt compile XtM.ec > /tmp/claude-1000/-home-agent-2018-903-easycrypt/6…)
+  ⎿  (* Game 0 -> Game 1, via B1. With a real challenge key, B1 runs A exactly in
+        Game 0 (this uses the correctness of K1: Decaps_1(sk1, c1*) is the key
+        encapsulated by c1* ; with a random one, exactly in Game 1.              *)
+       ... (3 more lines)
+
+[2026-10-09 12:27:08] Bash(grep -n '[a-z0-9]\*)' XtM.ec; sed -i 's/\([a-z0-9]\)\*)/\1* )/g' XtM.ec; grep -n '[a-z0-9]\*)' XtM.e…)
+  ⎿  706:   Game 0 (this uses the correctness of K1: Decaps_1(sk1, c1*) is the key
+     exit=0
+
+[2026-10-09 12:27:59] ASSISTANT
+The whole file now compiles cleanly from scratch. Next I'll write the symmetric K2 case (Theorem 1's "analogously for K2") as a second theory, then check it.
+
+[2026-10-09 12:28:36] Bash(cat >> XtM.ec <<'EOF')
+  ⎿  1270:end Case2.
+
+[2026-10-09 12:28:39] mcp__easycrypt__ec_load(/home/agent/2018-903-easycrypt/XtM.ec)
+  ⎿  {"text":"added type: `pkey'\nadded type: `skey'\nadded type: `ctxt'\nadded type: `key'\nadded operator dkey : key Distr.distr\nadded lemma: `IND_CCA_Rand'\nadded lemma: `W_P'\nadded lemma: `IND_CCA_split'\nadded lemma: `IND_CCA_P_ll'\nadded type: `key1'\nadded type: `key2'\nadded type: `msg'\nadded type: `tag'\nadded operator dkey1 : key1 Distr.distr\nadded operator dkey2 : key2 Distr.distr\nadded operator mac : key1 * key2 -> msg -> tag Distr.distr\nadded operator mvf : key1 * key2 -> msg -> tag -> bool\nadded operator mkkey : bool -> key1 -> key2 -> key1 * key2 -> key1 * key2\nadded type: `kkem'\nadded operator zero : kkem\nadded operator +^ : kkem -> kkem -> kkem\nadded axiom: `xorA'\nadded axiom: `xorC'\nadded axiom: `xorK'\nadded axiom: `xor0'\nadded operator dkkem : kkem Distr.distr\nadded axiom: `dkkem_ll'\nadded axiom: `dkkem_fu'\nadded axiom: `dkkem_funi'\nadded type: `kmac1'\nadded type: `kmac2'\nadded operator dkmac1 : kmac1 Distr.distr\nadded operator dkmac2 : kmac2 Distr.distr\nadded axiom: `dkmac1_ll'\nadded axiom: `dkmac2_ll'\nadded type: `pkey1'\nadded type: `skey1'\nadded type: `ctxt1'\nadded operator keygen1 : (pkey1 * skey1) Distr.distr\nadded operator encaps1 : pkey1 -> (ctxt1 * (kkem * kmac1)) Distr.distr\nadded operator decaps1 : skey1 -> ctxt1 -> (kkem * kmac1) option\nadded axiom: `keygen1_ll'\nadded axiom: `encaps1_ll'\nadded type: `pkey2'\nadded type: `skey2'\nadded type: `ctxt2'\nadded operator keygen2 : (pkey2 * skey2) Distr.distr\nadded operator encaps2 : pkey2 -> (ctxt2 * (kkem * kmac2)) Distr.distr\nadded operator decaps2 : skey2 -> ctxt2 -> (kkem * kmac2) option\nadded axiom: `keygen2_ll'\nadded axiom: `encaps2_ll'\nadded type: `tag'\nadded operator mac : kmac1 * kmac2 -> ctxt1 * ctxt2 -> tag Distr.distr\nadded operator mvf : kmac1 * kmac2 -> ctxt1 * ctxt2 -> tag -> bool\nadded axiom: `mac_ll'\nadded operator xtm_dec : (kkem * kmac1) option ->\n                         (kkem * kmac2) option ->\n                         ctxt1 * ctxt2 -> tag -> kkem option\nadded lemma: `G0_B1'\nadded lemma: `sample2_sample'\nadded lemma: `G1_B1'\nadded lemma: `xorKr'\nadded lemma: `G1_G2'\nadded lemma: `G2_G3_equiv'\nadded lemma: `G2_G3'\nadded lemma: `G3_G4_equiv'\nadded lemma: `G3_G4_res'\nadded lemma: `G3_G4_bad'\nadded lemma: `G4_half'\nadded lemma: `G4_B3'\nadded lemma: `B1_a1_ll'\nadded lemma: `B1_a2_ll'\nadded lemma: `K1_B1_ll'\nadded lemma: `Theorem1_K1'\nNo active proof.\n","uuid":287,"changed":true}
+
+[2026-10-09 12:29:08] mcp__easycrypt__ec_step(lemma G0_B2 (A <: XK.Adv {-XK.Decaps_bot, -K2.Decaps_bot, -B2}) &m :)
+  ⎿  {"text":"added lemma: `G0_B2'\nNo active proof.\n","uuid":305,"changed":true}
+
+[2026-10-09 12:29:21] mcp__easycrypt__ec_step(clone DProd.ProdSampling as PS2 with type t1 <- kkem, type t2 <- kmac2.)
+  ⎿  {"text":"added lemma: `sample2_sample'\nadded lemma: `G1_B2'\nNo active proof.\n","uuid":328,"changed":true}
+
+[2026-10-09 12:29:35] mcp__easycrypt__ec_step(lemma xorKl (x k : kkem) : k +^ (x +^ k) = x.)
+  ⎿  (error) : line 2 (22-28): unknown lemma `xorKr'
+     source: by rewrite xorC xorKr.
+     Current goal
+       ... (7 more lines)
+
+[2026-10-09 12:29:43] mcp__easycrypt__ec_step(by rewrite xorC Case1.xorKr.)
+  ⎿  (error) added lemma: `xorKl'
+     : line 19 (45-51): nothing to rewrite
+     source: by move=> _ r _; rewrite dkkem_fu Case1.xorKr xorKl.
+       ... (29 more lines)
+
+[2026-10-09 12:29:46] ASSISTANT
+Mirroring the XOR step for the K2 case; the final arithmetic just needs commutativity.
+
+[2026-10-09 12:29:47] mcp__easycrypt__ec_step(by move=> _ r _; rewrite dkkem_fu Case1.xorKr /= => *; rewrite xorC.)
+  ⎿  {"text":"added lemma: `G1_G2'\nNo active proof.\n","uuid":346,"changed":true}
+
+[2026-10-09 12:30:25] mcp__easycrypt__ec_step(lemma G2_G3_equiv (A <: XK.Adv {-G2, -G3}) :)
+  ⎿  {"text":"added lemma: `G2_G3_equiv'\nadded lemma: `G2_G3'\nadded lemma: `G3_G4_equiv'\nadded lemma: `G3_G4_res'\nadded lemma: `G3_G4_bad'\nadded lemma: `G4_half'\nadded lemma: `G4_B3'\nNo active proof.\n","uuid":427,"changed":true}
+
+[2026-10-09 12:30:32] ASSISTANT
+All K2-case hops are proved too. Now the losslessness facts for B2 and the K2 theorem.
+
+[2026-10-09 12:30:43] mcp__easycrypt__ec_step(lemma B2_a1_ll (A <: XK.Adv {-B2}) (O <: K2.DecOracle {-B2, -A}) :)
+  ⎿  {"text":"added lemma: `B2_a1_ll'\nadded lemma: `B2_a2_ll'\nadded lemma: `K2_B2_ll'\nadded lemma: `Theorem1_K2'\nNo active proof.\n","uuid":463,"changed":true}
+
+[2026-10-09 12:32:46] Bash(python3 - <<'PYEOF')
+  ⎿  ok
+     exit=1
+     [critical] [XtM.ec: line 908 (0-70)] support are not compatible, an explicit bijection is required
+
+[2026-10-09 12:32:56] Bash(sed -n 895,912p XtM.ec)
+  ⎿                    /\ ((oget B3.forgery{2}).`1, (oget B3.forgery{2}).`2) <> (B3.cs{2}.`1, B3.cs{2}.`2))).
+     call (: G4.cs{1} = B3.cs{2} /\ G4.sk1{1} = B3.sk1{2} /\ G4.sk2{1} = B3.sk2{2}
+                 /\ G4.c1s{1} = B3.c1s{2} /\ G4.rmac{1} = M.OT_sEUF.k1{2} /\ !M.OT_sEUF.b{2}
+       ... (15 more lines)
+
+[2026-10-09 12:33:09] Bash(python3 - <<'PYEOF')
+  ⎿  exit=1
+     [critical] [XtM.ec: line 919 (0-40)] expecting a goal of the form: hoare[F], ehoare[F], phoare[F], equiv[F]
+
+[2026-10-09 12:33:24] Bash(grep -n "lemma B3_queries" XtM.ec | head -1; sed -n 912,925p XtM.ec)
+  ⎿  913:lemma B3_queries (A <: XK.Adv {-B3, -M.OT_sEUF}) :
+     (* B3 makes at most as many verification queries as A makes decapsulation queries *)
+     lemma B3_queries (A <: XK.Adv {-B3, -M.OT_sEUF}) :
+       ... (12 more lines)
+
+[2026-10-09 12:33:27] mcp__easycrypt__ec_load(/home/agent/2018-903-easycrypt/XtM.ec)
+  ⎿  {"text":"added type: `pkey'\nadded type: `skey'\nadded type: `ctxt'\nadded type: `key'\nadded operator dkey : key Distr.distr\nadded lemma: `IND_CCA_Rand'\nadded lemma: `W_P'\nadded lemma: `IND_CCA_split'\nadded lemma: `IND_CCA_P_ll'\nadded type: `key1'\nadded type: `key2'\nadded type: `msg'\nadded type: `tag'\nadded operator dkey1 : key1 Distr.distr\nadded operator dkey2 : key2 Distr.distr\nadded operator mac : key1 * key2 -> msg -> tag Distr.distr\nadded operator mvf : key1 * key2 -> msg -> tag -> bool\nadded operator mkkey : bool -> key1 -> key2 -> key1 * key2 -> key1 * key2\nadded type: `kkem'\nadded operator zero : kkem\nadded operator +^ : kkem -> kkem -> kkem\nadded axiom: `xorA'\nadded axiom: `xorC'\nadded axiom: `xorK'\nadded axiom: `xor0'\nadded lemma: `xorKr'\nadded lemma: `xorKl'\nadded operator dkkem : kkem Distr.distr\nadded axiom: `dkkem_ll'\nadded axiom: `dkkem_fu'\nadded axiom: `dkkem_funi'\nadded type: `kmac1'\nadded type: `kmac2'\nadded operator dkmac1 : kmac1 Distr.distr\nadded operator dkmac2 : kmac2 Distr.distr\nadded axiom: `dkmac1_ll'\nadded axiom: `dkmac2_ll'\nadded type: `pkey1'\nadded type: `skey1'\nadded type: `ctxt1'\nadded operator keygen1 : (pkey1 * skey1) Distr.distr\nadded operator encaps1 : pkey1 -> (ctxt1 * (kkem * kmac1)) Distr.distr\nadded operator decaps1 : skey1 -> ctxt1 -> (kkem * kmac1) option\nadded axiom: `keygen1_ll'\nadded axiom: `encaps1_ll'\nadded type: `pkey2'\nadded type: `skey2'\nadded type: `ctxt2'\nadded operator keygen2 : (pkey2 * skey2) Distr.distr\nadded operator encaps2 : pkey2 -> (ctxt2 * (kkem * kmac2)) Distr.distr\nadded operator decaps2 : skey2 -> ctxt2 -> (kkem * kmac2) option\nadded axiom: `keygen2_ll'\nadded axiom: `encaps2_ll'\nadded type: `tag'\nadded operator mac : kmac1 * kmac2 -> ctxt1 * ctxt2 -> tag Distr.distr\nadded operator mvf : kmac1 * kmac2 -> ctxt1 * ctxt2 -> tag -> bool\nadded axiom: `mac_ll'\nadded operator xtm_dec : (kkem * kmac1) option ->\n                         (kkem * kmac2) option ->\n                         ctxt1 * ctxt2 -> tag -> kkem option\nadded lemma: `G0_B1'\nadded lemma: `sample2_sample'\nadded lemma: `G1_B1'\nadded lemma: `G1_G2'\nadded lemma: `G2_G3_equiv'\nadded lemma: `G2_G3'\nadded lemma: `G3_G4_equiv'\nadded lemma: `G3_G4_res'\nadded lemma: `G3_G4_bad'\nadded lemma: `G4_half'\nadded lemma: `G4_B3'\nNo active proof.\n","uuid":247,"changed":true}
+
+[2026-10-09 12:33:35] ASSISTANT
+Debugging the query-count lemma interactively; everything else in the file already checks.
+
+[2026-10-09 12:33:36] mcp__easycrypt__ec_step(lemma B3_queries (A <: XK.Adv {-B3, -M.OT_sEUF}) :)
+  ⎿  {"text":"Current goal (remaining: 2)\n\nType variables: <none>\n\nA(O : XK.DecOracle) : XK.Adv{-M.OT_sEUF, -B3}\n------------------------------------------------------------------------\nContext : hr: {b' : bool}\n\npre = M.OT_sEUF.qV <= B3.qD\n\n\npost = M.OT_sEUF.qV <= B3.qD\n\n","uuid":252,"changed":true}
+
+[2026-10-09 12:33:47] mcp__easycrypt__ec_revert({"target":"247"})
+  ⎿  {"text":"No active proof.\n","uuid":247,"changed":true}
+
+[2026-10-09 12:33:51] mcp__easycrypt__ec_step(lemma B3_queries (A <: XK.Adv {-B3, -M.OT_sEUF}) :)
+  ⎿  (error) : line 7 (0-40): invalid first instruction
+     source: + proc; inline *; sp; if; first by auto.
+     Current goal (remaining: 2)
+       ... (10 more lines)
+
+[2026-10-09 12:33:54] mcp__easycrypt__ec_step(+ proc; inline *; sp; if; first by auto.)
+  ⎿  (error) : line 1 (0-40): invalid first instruction
+     source: + proc; inline *; sp; if; first by auto.
+     Current goal (remaining: 2)
+       ... (10 more lines)
+
+[2026-10-09 12:33:56] mcp__easycrypt__ec_step(+ proc; inline *; sp.)
+  ⎿  {"text":"Current goal (remaining: 2)\n\nType variables: <none>\n\nA(O : XK.DecOracle) : XK.Adv{-M.OT_sEUF, -B3}\n------------------------------------------------------------------------\nContext : hr: {v : bool, k2 : (kkem * kmac2) option, t : tag,\n              m : ctxt1 * ctxt2, ka : kmac1 * kmac2,\n              c : (ctxt1 * ctxt2) * tag, r : kkem option}\n\npre =\n  (exists (qD : int),\n     B3.qD = qD + 1 /\\\n     r = None<:kkem> /\\\n     exists (qD0 : int), B3.qD = qD0 + 1 /\\ c = B3.cs /\\ M.OT_sEUF.qV <= qD0) \\/\n  r = None<:kkem> /\\\n  (((exists (forgery : ((ctxt1 * ctxt2) * tag * (kmac1 * kmac2)) option) (qV\n       qD : int),\n       B3.qD = qD + 1 /\\\n       k2 = decaps2 B3.sk2 c.`1.`2 /\\\n       m = c.`1 /\\\n       t = c.`2 /\\\n       ka = (witness<:kmac1>, (oget k2).`2) /\\\n       M.OT_sEUF.qV = qV + 1 /\\\n       v = mvf (M.mkkey M.OT_sEUF.b M.OT_sEUF.k1 M.OT_sEUF.k2 ka) m t /\\\n       B3.forgery = Some (c.`1, c.`2, (witness<:kmac1>, (oget k2).`2)) /\\\n       exists (qV0 qD0 : int),\n         B3.qD = qD0 + 1 /\\\n         k2 = decaps2 B3.sk2 c.`1.`2 /\\\n         m = c.`1 /\\\n         t = c.`2 /\\\n         ka = (witness<:kmac1>, (oget k2).`2) /\\\n         M.OT_sEUF.qV = qV0 + 1 /\\\n         v = mvf (M.mkkey M.OT_sEUF.b M.OT_sEUF.k1 M.OT_sEUF.k2 ka) m t /\\\n         (v /\\ forgery = None<:(ctxt1 * ctxt2) * tag * (kmac1 * kmac2)>) /\\\n         exists (qD1 : int),\n           B3.qD = qD1 + 1 /\\\n           k2 = decaps2 B3.sk2 c.`1.`2 /\\\n           k2 <> None<:kkem * kmac2> /\\\n           exists (qD2 : int),\n             B3.qD = qD2 + 1 /\\\n             c.`1.`1 = B3.c1s /\\\n             exists (qD3 : int), B3.qD = qD3 + 1 /\\ c <> B3.cs /\\ qV0 <= qD3) \\/\n    exists (qV qD : int),\n      B3.qD = qD + 1 /\\\n      k2 = decaps2 B3.sk2 c.`1.`2 /\\\n      m = c.`1 /\\\n      t = c.`2 /\\\n      ka = (witness<:kmac1>, (oget k2).`2) /\\\n      M.OT_sEUF.qV = qV + 1 /\\\n      v = mvf (M.mkkey M.OT_sEUF.b M.OT_sEUF.k1 M.OT_sEUF.k2 ka) m t /\\\n      exists (qV0 qD0 : int),\n        B3.qD = qD0 + 1 /\\\n        k2 = decaps2 B3.sk2 c.`1.`2 /\\\n        m = c.`1 /\\\n        t = c.`2 /\\\n        ka = (witness<:kmac1>, (oget k2).`2) /\\\n        M.OT_sEUF.qV = qV0 + 1 /\\\n        v = mvf (M.mkkey M.OT_sEUF.b M.OT_sEUF.k1 M.OT_sEUF.k2 ka) m t /\\\n        ! (v /\\ B3.forgery = None<:(ctxt1 * ctxt2) * tag * (kmac1 * kmac2)>) /\\\n        exists (qD1 : int),\n          B3.qD = qD1 + 1 /\\\n          k2 = decaps2 B3.sk2 c.`1.`2 /\\\n          k2 <> None<:kkem * kmac2> /\\\n          exists (qD2 : int),\n            B3.qD = qD2 + 1 /\\\n            c.`1.`1 = B3.c1s /\\\n            exists (qD3 : int), B3.qD = qD3 + 1 /\\ c <> B3.cs /\\ qV0 <= qD3) \\/\n   exists (qD : int),\n     B3.qD = qD + 1 /\\\n     k2 = decaps2 B3.sk2 c.`1.`2 /\\\n     exists (qD0 : int),\n       B3.qD = qD0 + 1 /\\\n       k2 = decaps2 B3.sk2 c.`1.`2 /\\\n       ! k2 <> None<:kkem * kmac2> /\\\n       exists (qD1 : int),\n         B3.qD = qD1 + 1 /\\\n         c.`1.`1 = B3.c1s /\\\n         exists (qD2 : int),\n           B3.qD = qD2 + 1 /\\ c <> B3.cs /\\ M.OT_sEUF.qV <= qD2) \\/\n  exists (qD : int),\n    B3.qD = qD + 1 /\\\n    r = xtm_dec (decaps1 B3.sk1 c.`1.`1) (decaps2 B3.sk2 c.`1.`2) c.`1 c.`2 /\\\n    exists (qD0 : int),\n      B3.qD = qD0 + 1 /\\\n      c.`1.`1 <> B3.c1s /\\\n      exists (qD1 : int),\n        B3.qD = qD1 + 1 /\\ c <> B3.cs /\\ M.OT_sEUF.qV <= qD1\n\n\npost = M.OT_sEUF.qV <= B3.qD\n\n","uuid":253,"changed":true}
+
+[2026-10-09 12:34:00] mcp__easycrypt__ec_step(  smt().)
+  ⎿  (error) : line 1 (0-8): cannot prove goal (strict)
+     source: smt().
+     Current goal (remaining: 2)
+       ... (90 more lines)
+
+[2026-10-09 12:34:08] mcp__easycrypt__ec_revert({"target":"252"})
+  ⎿  {"text":"Current goal (remaining: 2)\n\nType variables: <none>\n\nA(O : XK.DecOracle) : XK.Adv{-M.OT_sEUF, -B3}\n------------------------------------------------------------------------\npre = M.OT_sEUF.qV <= B3.qD\n\n    B3(A, M.OT_sEUF(B3(A)).O).OS.decaps \n\npost = M.OT_sEUF.qV <= B3.qD\n\n","uuid":252,"changed":true}
+
+[2026-10-09 12:34:10] mcp__easycrypt__ec_step(+ by proc; inline *; auto => /> /#.)
+  ⎿  {"text":"added lemma: `B3_queries'\nNo active proof.\n","uuid":255,"changed":true}
+
+[2026-10-09 12:34:18] Bash(python3 - <<'PYEOF')
+  ⎿  exit=1
+     [critical] [XtM.ec: line 1563 (11-15)] no matching operator, named `minr', for the following parameters' type:
+
+[2026-10-09 12:34:39] Bash(T=~/.opam/default/lib/easycrypt/theories; grep -n "op minr\|op maxr\|op min \|op max \|abbrev min\|a…)
+  ⎿  /home/agent/.opam/default/lib/easycrypt/theories/algebra/Number.ec:38:op minr : t -> t -> t.
+     /home/agent/.opam/default/lib/easycrypt/theories/algebra/Number.ec:39:op maxr : t -> t -> t.
+     29:op clamp (p : real) = maxr 0%r (minr 1%r p).
+       ... (6 more lines)
+
+[2026-10-09 12:34:51] Bash(T=~/.opam/default/lib/easycrypt/theories && sed -n 30,60p $T/algebra/Number.ec | grep -n "minr\|maxr…)
+  ⎿  9:op minr : t -> t -> t.
+     10:op maxr : t -> t -> t.
+     21:  axiom minrE        (x y : t): minr x y = if x <= y then x else y.
+       ... (4 more lines)
+
+[2026-10-09 12:35:54] Bash(python3 - <<'PYEOF')
+  ⎿  248:end KEM.
+
+[2026-10-09 12:35:56] mcp__easycrypt__ec_load(/home/agent/2018-903-easycrypt/XtM.ec)
+  ⎿  {"text":"added type: `pkey'\nadded type: `skey'\nadded type: `ctxt'\nadded type: `key'\nadded operator dkey : key Distr.distr\nadded lemma: `IND_CCA_Rand'\nadded lemma: `W_P'\nadded lemma: `IND_CCA_split'\nadded lemma: `IND_CCA_P_ll'\nadded lemma: `IND_CPA_Rand'\nadded lemma: `WCPA_P'\nadded lemma: `IND_CPA_split'\nadded lemma: `IND_CPA_P_ll'\nNo active proof.\n","uuid":75,"changed":true}
+
+[2026-10-09 12:37:35] Bash(cat >> XtM.ec <<'EOF')
+  ⎿  exit=1
+     [critical] [XtM.ec: line 1745 (0-93)] support are not compatible, an explicit bijection is required
+
+[2026-10-09 12:37:53] Bash(sed -n 1738,1748p XtM.ec)
+  ⎿  lemma G0_B1 (A <: XK.AdvCPA) &m :
+       Pr[XK.IND_CPA(XtM, A).main() @ &m : res]
+       = Pr[K1.IND_CPA_P(K1S, B1(A)).main(false) @ &m : res].
+       ... (7 more lines)
+
+[2026-10-09 12:37:56] mcp__easycrypt__ec_load(/home/agent/2018-903-easycrypt/XtM.ec)
+  ⎿  {"text":"added type: `pkey'\nadded type: `skey'\nadded type: `ctxt'\nadded type: `key'\nadded operator dkey : key Distr.distr\nadded lemma: `IND_CCA_Rand'\nadded lemma: `W_P'\nadded lemma: `IND_CCA_split'\nadded lemma: `IND_CCA_P_ll'\nadded lemma: `IND_CPA_Rand'\nadded lemma: `WCPA_P'\nadded lemma: `IND_CPA_split'\nadded lemma: `IND_CPA_P_ll'\nadded type: `key1'\nadded type: `key2'\nadded type: `msg'\nadded type: `tag'\nadded operator dkey1 : key1 Distr.distr\nadded operator dkey2 : key2 Distr.distr\nadded operator mac : key1 * key2 -> msg -> tag Distr.distr\nadded operator mvf : key1 * key2 -> msg -> tag -> bool\nadded operator mkkey : bool -> key1 -> key2 -> key1 * key2 -> key1 * key2\nadded type: `kkem'\nadded operator zero : kkem\nadded operator +^ : kkem -> kkem -> kkem\nadded axiom: `xorA'\nadded axiom: `xorC'\nadded axiom: `xorK'\nadded axiom: `xor0'\nadded lemma: `xorKr'\nadded lemma: `xorKl'\nadded operator dkkem : kkem Distr.distr\nadded axiom: `dkkem_ll'\nadded axiom: `dkkem_fu'\nadded axiom: `dkkem_funi'\nadded type: `kmac1'\nadded type: `kmac2'\nadded operator dkmac1 : kmac1 Distr.distr\nadded operator dkmac2 : kmac2 Distr.distr\nadded axiom: `dkmac1_ll'\nadded axiom: `dkmac2_ll'\nadded type: `pkey1'\nadded type: `skey1'\nadded type: `ctxt1'\nadded operator keygen1 : (pkey1 * skey1) Distr.distr\nadded operator encaps1 : pkey1 -> (ctxt1 * (kkem * kmac1)) Distr.distr\nadded operator decaps1 : skey1 -> ctxt1 -> (kkem * kmac1) option\nadded axiom: `keygen1_ll'\nadded axiom: `encaps1_ll'\nadded type: `pkey2'\nadded type: `skey2'\nadded type: `ctxt2'\nadded operator keygen2 : (pkey2 * skey2) Distr.distr\nadded operator encaps2 : pkey2 -> (ctxt2 * (kkem * kmac2)) Distr.distr\nadded operator decaps2 : skey2 -> ctxt2 -> (kkem * kmac2) option\nadded axiom: `keygen2_ll'\nadded axiom: `encaps2_ll'\nadded type: `tag'\nadded operator mac : kmac1 * kmac2 -> ctxt1 * ctxt2 -> tag Distr.distr\nadded operator mvf : kmac1 * kmac2 -> ctxt1 * ctxt2 -> tag -> bool\nadded axiom: `mac_ll'\nadded operator xtm_dec : (kkem * kmac1) option ->\n                         (kkem * kmac2) option ->\n                         ctxt1 * ctxt2 -> tag -> kkem option\nadded lemma: `G0_B1'\nadded lemma: `sample2_sample'\nadded lemma: `G1_B1'\nadded lemma: `G1_G2'\nadded lemma: `G2_G3_equiv'\nadded lemma: `G2_G3'\nadded lemma: `G3_G4_equiv'\nadded lemma: `G3_G4_res'\nadded lemma: `G3_G4_bad'\nadded lemma: `G4_half'\nadded lemma: `G4_B3'\nadded lemma: `B3_queries'\nadded lemma: `B1_a1_ll'\nadded lemma: `B1_a2_ll'\nadded lemma: `K1_B1_ll'\nadded lemma: `Theorem1_K1'\nadded lemma: `G0_B2'\nadded lemma: `sample2_sample'\nadded lemma: `G1_B2'\nadded lemma: `G1_G2'\nadded lemma: `G2_G3_equiv'\nadded lemma: `G2_G3'\nadded lemma: `G3_G4_equiv'\nadded lemma: `G3_G4_res'\nadded lemma: `G3_G4_bad'\nadded lemma: `G4_half'\nadded lemma: `G4_B3'\nadded lemma: `B3_queries'\nadded lemma: `B2_a1_ll'\nadded lemma: `B2_a2_ll'\nadded lemma: `K2_B2_ll'\nadded lemma: `Theorem1_K2'\nadded lemma: `Theorem1'\nNo active proof.\n","uuid":522,"changed":true}
+
+[2026-10-09 12:38:10] ASSISTANT
+Debugging the CPA-case alignment interactively: the statement numbering differs from the CCA case, so I'll look at the goal.
+
+[2026-10-09 12:38:11] mcp__easycrypt__ec_step(lemma G0_B1 (A <: XK.AdvCPA) &m :)
+  ⎿  {"text":"Current goal\n\nType variables: <none>\n\nA : XK.AdvCPA\n&m: {}\n------------------------------------------------------------------------\n&1 (left ) : {b, b' : bool, k0, k1 : kkem, pk1 : pkey1, sk1 : skey1,\n             c1 : ctxt1, k10 : kkem * kmac1, pk2 : pkey2, sk2 : skey2,\n             c2 : ctxt2, k2 : kkem * kmac2, t : tag,\n             c : (ctxt1 * ctxt2) * tag, pk, pk0 : pkey1 * pkey2,\n             sk : skey1 * skey2}\n&2 (right) : {b, b', b0, b'0 : bool, k00, k10 : kkem, pk, pk0, pk1 : pkey1,\n             sk : skey1, r : pkey1 * skey1, c, c1 : ctxt1,\n             k0, k1, k : kkem * kmac1, r0 : ctxt1 * (kkem * kmac1),\n             pk2 : pkey2, sk2 : skey2, c2s : ctxt2, k2s : kkem * kmac2,\n             t : tag}\n\npre = b{2} = false /\\ (glob A){2} = (glob A){m} /\\ (glob A){1} = (glob A){m}\n\n(pk1, sk1) <$ keygen1                 ( 1)  r <$ keygen1                     \n(pk2, sk2) <$ keygen2                 ( 2)  (pk, sk) <- r                    \n(pk, sk) <- ((pk1, pk2), (sk1, sk2))  ( 3)  pk0 <- pk                        \npk0 <- pk                             ( 4)  r0 <$ encaps1 pk0                \n(c1, k10) <$ encaps1 pk0.`1           ( 5)  (c, k0) <- r0                    \n(c2, k2) <$ encaps2 pk0.`2            ( 6)  k1 <$ dkkem `*` dkmac1           \nt <$ mac (k10.`2, k2.`2) (c1, c2)     ( 7)  pk1 <- pk                        \n(c, k0) <-                            ( 8)  c1 <- c                          \n  (((c1, c2), t), k10.`1 +^ k2.`1)    (  )                                   \nk1 <$ dkkem                           ( 9)  k <- if b then k1 else k0        \nb <$ {0,1}                            (10)  (pk2, sk2) <$ keygen2            \nb' <@                                 (11)  (c2s, k2s) <$ encaps2 pk2        \n  A.distinguish(pk, c,                (  )                                   \n    if b then k1 else k0)             (  )                                   \n                                      (12)  t <$ mac (k.`2, k2s.`2) (c1, c2s)\n                                      (13)  k00 <- k.`1 +^ k2s.`1            \n                                      (14)  k10 <$ dkkem                     \n                                      (15)  b0 <$ {0,1}                      \n                                      (16)  b'0 <@                           \n                                      (  )    A.distinguish((pk1, pk2),      \n                                      (  )      ((c1, c2s), t),              \n                                      (  )      if b0 then k10 else k00)     \n                                      (17)  b' <- b'0 = b0                   \n\npost = (b'{1} = b{1}) = b'{2}\n","uuid":526,"changed":true}
+
+[2026-10-09 12:38:25] mcp__easycrypt__ec_step(swap{2} 10 -8.)
+  ⎿  {"text":"added lemma: `G0_B1'\nNo active proof.\n","uuid":530,"changed":true}
+
+[2026-10-09 12:38:36] Bash(python3 - <<'PYEOF')
+  ⎿  exit=1
+     [critical] [XtM.ec: line 1792 (4-12)] the two statements are not independent, the first statement writes c2s, k, t which is read by the second
+
+[2026-10-09 12:38:55] Bash(sed -n 1784,1800p XtM.ec; grep -n "^lemma G1_G2 (A <: XK.AdvCPA)" XtM.ec)
+  ⎿  proof.
+     byequiv => //.
+     proc.
+       ... (16 more lines)
+
+[2026-10-09 12:39:08] Bash(python3 - <<'PYEOF')
+  ⎿  exit=0
+
+[2026-10-09 12:39:33] Bash(grep -c "admit" XtM.ec; grep -c "^lemma" XtM.ec; wc -l XtM.ec; /usr/bin/time -f "compile time: %es" …)
+  ⎿  0
+     60
+     2024 XtM.ec
+       ... (15 more lines)
+
+[2026-10-09 12:39:35] ASSISTANT
+All 60 lemmas check with no admits. Final steps: expand the header with the modeling choices, write a README, and run one last full check.
+
+[2026-10-09 12:40:17] Bash(python3 - <<'PYEOF')
+  ⎿  exit=1
+     [critical] [XtM.ec: line 37 (62-69)] parse error
+     ?? CLAUDE.md
+       ... (3 more lines)
+
+[2026-10-09 12:40:26] Bash(sed -i 's/Decaps_1(sk1, c1\*) returns the    \*)/Decaps_1(sk1, c1* ) returns the   *)/' XtM.ec && gr…)
+  ⎿  exit=0
+     ?? .gitignore
+     ?? CLAUDE.md
+       ... (13 more lines)
+
+[2026-10-09 12:41:01] Write(/home/agent/.claude/projects/-home-agent-2018-903-easycrypt/memory/project-xtm-theorem1.md)
+  ⎿  File created successfully at: /home/agent/.claude/projects/-home-agent-2018-903-easycrypt/memory/project-xtm-theorem1.md
+
+[2026-10-09 12:41:14] Write(/home/agent/.claude/projects/-home-agent-2018-903-easycrypt/memory/easycrypt-modelling-choices-2018-…)
+  ⎿  File created successfully at: /home/agent/.claude/projects/-home-agent-2018-903-easycrypt/memory/easycrypt-modelling-choices-2018-903.md
+
+[2026-10-09 12:41:20] Bash(cd /home/agent/.claude/projects/-home-agent-2018-903-easycrypt/memory && (test -f MEMORY.md && cat M…)
+  ⎿  - [XtM Theorem 1 formalization](project-xtm-theorem1.md) — state of the 2018/903 EasyCrypt work, XtM.ec done
+     - [EasyCrypt modelling choices and gotchas](easycrypt-modelling-choices-2018-903.md) — conventions and tactic pitfalls to reuse for Theorems 2/3
+     total 796
+       ... (17 more lines)
+
+[2026-10-09 12:41:35] ASSISTANT
+Theorem 1 of the paper (XOR-then-MAC is robust, Bindel, Brendel, Fischlin, Goncalves, Stebila, ePrint 2018/903) is now fully formalized and machine-checked in `XtM.ec`, with a `README.md` describing the layout. The file checks end to end with `easycrypt compile XtM.ec` on the installed EasyCrypt (r2026.09) in a few seconds, with 60 lemmas and no `admit`. Nothing is committed; the new files are untracked in the repo.
+
+**What is proved.** The main statements are `Theorem1` (ind-cca, the paper's bound with the `min`), the two per-KEM cases `Case1.Theorem1_K1` and `Case2.Theorem1_K2`, and the ind-cpa versions `Theorem1_cpa`, `CPA1.Theorem1_K1_cpa`, `CPA2.Theorem1_K2_cpa` with the better bound without the MAC term. The query-count clause of the theorem is `B3_queries` in each case: the MAC reduction makes at most as many verification queries as A makes decapsulation queries.
+
+**How the proof is organized.** The file follows the paper's game sequence for the K1 case and mirrors it for K2:
+
+- Game 0 to Game 1 is the reduction B1 to the IND-CCA security of K1. B1 outputs whether A guessed the bit B1 drew for it, and the factor 2 comes from a generic lemma that rewrites the sampled-bit advantage as a difference of two fixed-bit games.
+- Game 1 to Game 2 is the XOR re-randomization, proved with the bijection r ↦ r ⊕ k*_kem,2 on the uniform key space.
+- Game 2 to Game 3 is an up-to-bad step, where bad means A submitted a fresh ciphertext with first component c1* and a valid tag.
+- An extra Game 4 draws the challenge bit after A finishes. It gives the exact 1/2 for Game 3 and is where bad becomes a forgery of the reduction B3 against the MAC.
+
+**Modeling choices you should be aware of.**
+
+- EasyCrypt is classical, so the paper's XyZ two-stage notions collapse to CcC. I kept the two-stage structure of Figures 3 and 7, so B1, B2 and B3 are visibly of the same type as A.
+- KEM and MAC algorithms are operators (distributions for KeyGen, Encaps, MAC, functions for Decaps and MVf). Keys are pairs k_kem ∥ k_mac, with the k_kem half an abstract XOR group with the uniform distribution, instantiable by the library's BitWord.
+- The paper's Game 1 silently uses that Decaps_1(sk1, c1*) returns the encapsulated key, so the ind-cca bound for the K1 case assumes K1 perfectly correct, and symmetrically for K2. The ind-cpa case needs no correctness.
+- The MAC adversary differs between the two cases of the `min`, because it must supply the key half derived from the insecure KEM. The combined `Theorem1` therefore carries the max of the two MAC advantages; the per-case lemmas are the precise statements.
+- Adversaries are assumed terminating, as usual.
+
+Possible follow-ups are Theorem 2 (dual-PRF combiner) and Theorem 3 (nested combiner), which can reuse the `KEM` and `MAC` theories from this file.
+
+----------------------------------------------------------------
+[2026-10-09 12:45:02] USER
+----------------------------------------------------------------
+commit this (list yourself as the author)
+
+[2026-10-09 12:45:21] Bash(git checkout -b xtm-theorem1 && git add XtM.ec README.md .gitignore && git -c user.name="Claude Fabl…)
+  ⎿  Switched to a new branch 'xtm-theorem1'
+     a589a428a83869c135cf5f3b12f9403dd6a8d6a8
+     Claude Fable 5.1 <noreply@anthropic.com>
+       ... (2 more lines)
+
+[2026-10-09 12:45:25] ASSISTANT
+Committed as `a589a42` with author `Claude Fable 5.1 <noreply@anthropic.com>`, containing `XtM.ec`, `README.md` and a `.gitignore` for the compiled `.eco` cache.
+
+I put the commit on a new branch `xtm-theorem1` rather than directly on `main`, since the branch guidance I work under asks for that. If you want it on `main`, this fast-forwards it:
+
+```
+git checkout main && git merge --ff-only xtm-theorem1
+```
+
+`CLAUDE.md` is still untracked. It was already there before I started, so I left it out of the commit.
+
+----------------------------------------------------------------
+[2026-10-09 12:46:26] USER
+----------------------------------------------------------------
+merge it into main and push
+
+[2026-10-09 12:46:30] Bash(git checkout -q main && git merge --ff-only xtm-theorem1 && git remote -v && git push origin main 2>…)
+  ⎿  Updating 428d783..a589a42
+     Fast-forward
+      .gitignore |    1 +
+       ... (11 more lines)
+
+[2026-10-09 12:46:35] ASSISTANT
+The merge succeeded, but the push failed because no GitHub credentials are available in this environment. Let me check whether the `gh` CLI is logged in.
+
+[2026-10-09 12:46:35] Bash((which gh && gh auth status 2>&1 | head -5; git config --get credential.helper; ls ~/.ssh 2>/dev/nul…)
+  ⎿  /usr/bin/gh
+     github.com
+       ✓ Logged in to github.com account [REDACTED] (/home/agent/.config/gh/hosts.yml)
+       ... (5 more lines)
+
+[2026-10-09 12:46:38] ASSISTANT
+The `gh` CLI is logged in as your account, so I'll let git use its token for the push.
+
+[2026-10-09 12:46:40] Bash(gh auth setup-git 2>&1 | tail -2; git push origin main 2>&1 | tail -5; git status -sb | head -1)
+  ⎿  To github.com/[REDACTED]
+        428d783..a589a42  main -> main
+     ## main...origin/main
+
+[2026-10-09 12:46:47] ASSISTANT
+Done. `main` was fast-forwarded to `a589a42` and pushed to `origin` (github.com/[REDACTED]), so `main` and `origin/main` now match.
+
+One note: the first push attempt failed because git had no GitHub credentials, so I ran `gh auth setup-git`, which registers the `gh` CLI (already logged in as your account) as git's credential helper. That setting persists in your git config; remove it with `git config --global --unset credential.helper` if you don't want it.
+
+The local branch `xtm-theorem1` still exists and points at the same commit; it can be deleted with `git branch -d xtm-theorem1`.
+
+----------------------------------------------------------------
+[2026-10-09 12:47:14] USER
+----------------------------------------------------------------
+delete the branch
+
+[2026-10-09 12:47:17] Bash(git branch -d xtm-theorem1 && git branch -a)
+  ⎿  Deleted branch xtm-theorem1 (was a589a42).
+     * main
+       remotes/origin/HEAD -> origin/main
+       ... (1 more lines)
+
+[2026-10-09 12:47:20] ASSISTANT
+Deleted the local branch `xtm-theorem1`. It was never pushed, so nothing needed removing on the remote. Only `main` remains, in sync with `origin/main` at `a589a42`.
+
+----------------------------------------------------------------
+[2026-10-09 12:54:44] USER
+----------------------------------------------------------------
+There's an export shell script so you can include our conversation in the repository. Check that the script works and export both a brief log (into llm/conversation.txt) and a full log (in llm/conversation_full.txt).
+
+[2026-10-09 12:54:53] ASSISTANT
+I'll look for the export script first.
+
+[2026-10-09 12:54:54] Bash(cd /home/agent && ls -la ~ ; find ~ -maxdepth 3 \( -name "*.sh" -o -name "*export*" \) -not -path "*…)
+  ⎿  total 124
+     drwx------  9 agent agent  4096 Oct  9 14:51 .
+     drwxr-xr-x  3 root  root   4096 Oct  9 12:16 ..
+       ... (19 more lines)
+
+[2026-10-09 12:54:58] Bash(ls -la llm && cat llm/export_full.sh && git status --short && ls ~/.claude/projects/-home-agent-2018…)
+  ⎿  total 16
+     drwxrwxr-x 2 agent agent 4096 Oct  9 14:54 .
+     drwxrwxr-x 4 agent agent 4096 Oct  9 14:54 ..
+       ... (115 more lines)
+
+[2026-10-09 12:55:04] Bash(which jq && jq --version && bash -n llm/export_full.sh && echo "syntax ok" && llm/export_full.sh -br…)
+  ⎿  (error) Exit code 1
+
+[2026-10-09 12:55:11] Bash((which jq || echo "no jq"); bash -n llm/export_full.sh && echo "syntax ok"; python3 -c "import json;…)
+  ⎿  no jq
+     syntax ok
+     python json ok
+       ... (1 more lines)
+
+[2026-10-09 12:55:19] ASSISTANT
+The script itself is fine (syntax checks), but it depends on `jq`, which isn't installed. I'll check whether I can install it via the package manager or need a standalone binary.
+
+[2026-10-09 12:55:20] Bash((sudo -n true 2>&1 && echo "sudo ok" || echo "no passwordless sudo"); echo "$PATH" | tr ':' '\n' | g…)
+  ⎿  sudo ok
+     2:/home/agent/.local/bin
+     3:/home/agent/.local/bin
+       ... (3 more lines)
+
+[2026-10-09 12:55:23] ASSISTANT
+Passwordless sudo is available, so I'll install `jq` from the Debian package, then run the script in both modes.
+
+[2026-10-09 12:55:24] Bash(sudo -n apt-get install -y -q jq 2>&1 | tail -2; which jq && jq --version)
+  ⎿  Processing triggers for man-db (2.13.1-1) ...
+     Processing triggers for libc-bin (2.41-12+deb13u4) ...
+     /usr/bin/jq
+       ... (1 more lines)
+
+[2026-10-09 12:55:32] Bash(llm/export_full.sh -brief && llm/export_full.sh && ls -la llm/ && wc -l llm/conversation.txt llm/con…)
+  ⎿  wrote llm/conversation.txt (916 lines) from /home/agent/.claude/projects/-home-agent-2018-903-easycrypt/612c1548-103b-46c4-98e0-2331e3738daa.jsonl
+     wrote llm/conversation_full.txt (8876 lines) from /home/agent/.claude/projects/-home-agent-2018-903-easycrypt/612c1548-103b-46c4-98e0-2331e3738daa.jsonl
+     total 524
+       ... (8 more lines)
+
+[2026-10-09 12:55:42] Bash(echo "=== brief head"; head -30 llm/conversation.txt; echo "=== brief tail"; tail -12 llm/conversati…)
+  ⎿  === brief head
+     
+     ----------------------------------------------------------------
+       ... (59 more lines)
+
+[2026-10-09 12:55:54] Bash(grep -n "Full output saved to\|<<inlined from\|<<end " llm/conversation_full.txt | head; git status …)
+  ⎿  8805:    /^Full output saved to: / { f=$0; sub(/^Full output saved to: /, "", f);
+     8806:      if ((getline line < f) >= 0) { print "<<inlined from " f ">>"; print line;
+     8807:        while ((getline line < f) > 0) print line; close(f); print "<<end " f ">>" }
+       ... (2 more lines)
+
+[2026-10-09 12:56:06] ASSISTANT
+The script works, and both logs are written. The only thing it needed was `jq`, which wasn't installed; I installed it from the Debian package via passwordless sudo.
+
+**Results**
+
+| File | Mode | Size |
+|---|---|---|
+| `llm/conversation.txt` | `-brief` (messages in full, one line per tool call, first lines of results) | 916 lines |
+| `llm/conversation_full.txt` | full (every message, tool call with its input, and tool result) | 8876 lines |
+
+Both were rendered from this session's transcript (`612c1548-….jsonl`, the 2.4 MB one). The other transcript in the project directory is a 2 KB stub from an earlier session and contains nothing of interest.
+
+**Checks I did on the output**
+
+- The brief log starts at the `/model` command and your first request, has all 8 user turns, and renders tool calls as one-liners with truncated results, as documented.
+- The full log renders every tool call with its complete input, such as the EasyCrypt proof scripts, and all 157 tool calls are present.
+- No tool output was spilled to a file in this session, so the script's inlining path was not exercised. The three matches for its marker strings are the script's own source text, which I printed once.
+- Timestamps are in UTC, two hours behind the file times in the repo.
+- Secrets: the GitHub token shows up once in the full log, in the output of `gh auth status`, but only in the masked form that `gh` prints (prefix plus asterisks). Your email address appears, as expected.
+
+**Two things to be aware of**
+
+- The export was taken mid-turn, so the last few messages of this turn, including this one, are not in the logs. The script's `-a` flag appends only the newer records, so `llm/export_full.sh -a -brief` and `llm/export_full.sh -a` later will extend both files without rewriting them.
+- Nothing is committed: `llm/` (the script and both logs) is untracked, alongside `CLAUDE.md`. Tell me if you want them committed and whether `CLAUDE.md` should go in too.
+
+----------------------------------------------------------------
+[2026-10-09 12:59:32] USER
+----------------------------------------------------------------
+include llm and claude.md, export, and then commit+push
+
+[2026-10-09 12:59:44] Bash(llm/export_full.sh -brief && llm/export_full.sh && git add llm CLAUDE.md && git status --short && gi…)
+  ⎿  (error) Exit code 1
+     wrote llm/conversation.txt (964 lines) from /home/agent/.claude/projects/-home-agent-2018-903-easycrypt/612c1548-103b-46c4-98e0-2331e3738daa.jsonl
+     wrote llm/conversation_full.txt (9003 lines) from /home/agent/.claude/projects/-home-agent-2018-903-easycrypt/612c1548-103b-46c4-98e0-2331e3738daa.jsonl
+       ... (4 more lines)
+
+[2026-10-09 12:59:51] Bash(git -c user.name="Claude Fable 5.1" -c user.email="noreply@anthropic.com" commit -q --author="Claude…)
+  ⎿  To github.com/[REDACTED]
+        a589a42..3faabac  main -> main
+     3faabac Add the Claude Code session logs, export script and CLAUDE.md
+       ... (3 more lines)
+
+[2026-10-09 13:00:13] ASSISTANT
+Done. Commit `3faabac` is on `main` and pushed; `main` and `origin/main` match.
+
+**What the commit contains**
+
+- `llm/export_full.sh`, the export script.
+- `llm/conversation.txt` (964 lines) and `llm/conversation_full.txt` (9003 lines), both regenerated just before committing, so they cover everything up to the start of this turn. The commit and push themselves are not in the logs, which is unavoidable. Run the script with `-a` later to append the rest.
+- `CLAUDE.md`.
+
+**Two notes**
+
+- The repo has no git identity configured, so I used the same author as the previous commit, Claude Fable 5.1, to keep the history consistent. Tell me if you want it changed.
+- I committed directly on `main` this time, since you merged and deleted the branch last time and asked for a push.
+
+----------------------------------------------------------------
+[2026-10-09 13:03:24] USER
+----------------------------------------------------------------
+good. The PDF lists some MAC instantiations. Can you prove their security in EasyCrypt?
+
+[2026-10-09 13:10:46] ASSISTANT
+This is a good question, and looking into it carefully turns up something interesting about the paper's definition. Let me first re-read the "Instantiating the MAC" paragraph and check the library lemmas I would need.
+
+[2026-10-09 13:10:50] Bash(cd /tmp/claude-1000/-home-agent-2018-903-easycrypt/612c1548-103b-46c4-98e0-2331e3738daa/scratchpad &…)
+  ⎿  Instantiating the MAC. We use a strong form of combiner for MACs where the adversary can choose
+     one of the two MAC keys. It is easy to build secure MAC combiners of this type by concatenating two
+     14
+       ... (78 more lines)
+
+[2026-10-09 13:11:03] Bash(T=~/.opam/default/lib/easycrypt/theories; sed -n 82,96p $T/distributions/Mu_mem.ec; echo ====FIELD; …)
+  ⎿  lemma mu_mem_le_size (l:'a list) (d:'a distr) (bd:real):
+       (forall (x : 'a), mem l x => mu d (pred1 x) <= bd) =>
+       mu d (mem l) <= (size l)%r * bd.
+       ... (46 more lines)
+
+[2026-10-09 13:13:35] ASSISTANT
+The paragraph lists three constructions: the concatenation combiner, the XOR-aggregated combiner for deterministic MACs, and the Carter-Wegman sum-of-keys combiner `(a1+a2)·m + (b1+b2)`, with the claim "q·ε with q verification queries" for the pairwise-independent hash. Before proving them I checked them against the Figure 7 definition, and there's a problem I need to tell you about before going further.
+
+**The notion of Figure 7, read literally, is unachievable.** The forger picks the adversarial key half `k'_b` fresh at forgery time. For the paper's own sum-of-keys MAC: after receiving τ* for (m*, (a2,b2)), output (m*, τ*+1, (a2, b2+1)). It verifies, and (m*, τ*+1) ≠ (m*, τ*), so it wins with probability 1. The same trick breaks the concatenation and XOR combiners (re-tag the adversarial half under a different adversarial key). In fact any MAC whose tag depends on the adversarial half is broken, and one that ignores it is useless in the symmetric case. The paper's remark that one "can transform a MAC under k1+k2 into one under k1+k2'" describes exactly this attack.
+
+**What is actually needed, and what it costs.** The forgeries B3 produces in the Theorem 1 proof never switch the key on the challenge message: the adversarial half is a function of the ciphertext. So the right fix is to require `m' = m* ⇒ k' = k*` in the winning condition. Under that corrected notion the three instantiations are provable, and Theorem 1 still holds, but the K1 case now also needs K2 correct on the challenge ciphertext (symmetrically for K2). That is not an artifact: with an incorrect and broken K2 and the concatenation MAC, an attacker who knows Decaps2(sk2, c2*) ≠ k2* re-tags (c1*, c2*) under the decapsulated key half and the decapsulation oracle hands it r_kem ⊕ Decaps2(c2*).kem, which breaks XtM.
+
+So my plan is: move the MAC notion to its own file with the corrected condition, keep the literal one alongside to demonstrate the attack formally, re-prove Theorem 1 (both correctness hypotheses in the ind-cca case), and prove the three instantiations in a new `MACs.ec`. The Carter-Wegman bound will be `(q+1)/|F|` for q verification queries, where the single-key game bounds the oracle at q queries. Starting with the refactor.
+
+[2026-10-09 13:14:00] Bash(python3 - <<'PYEOF')
+  ⎿  (* ------------------------------------------------------------------------ *)
+     (* XOR-then-MAC KEM combiner: formalization of Theorem 1 of                 *)
+     (*                                                                          *)
+       ... (35 more lines)
+
+[2026-10-09 13:14:08] Bash(grep -n "^require\|^clone\|^theory\|^end " XtM.ec | head -30; easycrypt compile XtM.ec > /tmp/claude…)
+  ⎿  48:require import AllCore Distr DBool DProd List.
+     49:require KEM MAC.
+     117:clone KEM as K1 with
+       ... (17 more lines)
+
+[2026-10-09 13:14:23] Bash(git mv -f MAC.eca TwoKeyMAC.eca 2>/dev/null || mv MAC.eca TwoKeyMAC.eca; sed -i 's/^require KEM MAC\…)
+  ⎿  exit=1
+     [critical] [XtM.ec: line 49 (0-22)] In external theory TwoKeyMAC [./TwoKeyMAC.eca: line 10 (23-25)]:
+
+[2026-10-09 13:14:32] Bash(grep -n '[a-z0-9]\*)' TwoKeyMAC.eca KEM.eca; sed -i 's/\([a-z0-9]\)\*)/\1* )/g' TwoKeyMAC.eca KEM.ec…)
+  ⎿  TwoKeyMAC.eca:10:(* (m*, t') <> (m*, t*). The paper's own instantiations fall to this        *)
+     exit=1
+     [critical] [XtM.ec: line 735 (0-15)] cannot prove goal (strict)
+
+[2026-10-09 13:14:48] ASSISTANT
+Expected: the only breakage is the MAC reduction step, which now has to establish the extra "same key on the challenge message" clause. I'll rework it interactively.
+
+[2026-10-09 13:14:49] Bash(grep -n "^lemma G4_B3\|^lemma B3_queries\|^lemma Theorem1_K1\|^lemma Theorem1_K2\|^lemma Theorem1 " …)
+  ⎿  710:lemma G4_B3 (A <: XK.Adv {-G4, -B3, -M.OT_sEUF}) &m :
+     739:lemma B3_queries (A <: XK.Adv {-B3, -M.OT_sEUF}) :
+     786:lemma Theorem1_K1 (A <: XK.Adv {-XK.Decaps_bot, -K1.Decaps_bot, -B1, -B3, -G1, -G2, -G3, -G4, -M.OT_sEUF}) &m :
+       ... (47 more lines)
+
+[2026-10-09 13:14:55] mcp__easycrypt__ec_load(/home/agent/2018-903-easycrypt/XtM.ec)
+  ⎿  {"text":"added type: `kkem'\nadded operator zero : kkem\nadded operator +^ : kkem -> kkem -> kkem\nadded axiom: `xorA'\nadded axiom: `xorC'\nadded axiom: `xorK'\nadded axiom: `xor0'\nadded lemma: `xorKr'\nadded lemma: `xorKl'\nadded operator dkkem : kkem Distr.distr\nadded axiom: `dkkem_ll'\nadded axiom: `dkkem_fu'\nadded axiom: `dkkem_funi'\nadded type: `kmac1'\nadded type: `kmac2'\nadded operator dkmac1 : kmac1 Distr.distr\nadded operator dkmac2 : kmac2 Distr.distr\nadded axiom: `dkmac1_ll'\nadded axiom: `dkmac2_ll'\nadded type: `pkey1'\nadded type: `skey1'\nadded type: `ctxt1'\nadded operator keygen1 : (pkey1 * skey1) Distr.distr\nadded operator encaps1 : pkey1 -> (ctxt1 * (kkem * kmac1)) Distr.distr\nadded operator decaps1 : skey1 -> ctxt1 -> (kkem * kmac1) option\nadded axiom: `keygen1_ll'\nadded axiom: `encaps1_ll'\nadded type: `pkey2'\nadded type: `skey2'\nadded type: `ctxt2'\nadded operator keygen2 : (pkey2 * skey2) Distr.distr\nadded operator encaps2 : pkey2 -> (ctxt2 * (kkem * kmac2)) Distr.distr\nadded operator decaps2 : skey2 -> ctxt2 -> (kkem * kmac2) option\nadded axiom: `keygen2_ll'\nadded axiom: `encaps2_ll'\nadded type: `tag'\nadded operator mac : kmac1 * kmac2 -> ctxt1 * ctxt2 -> tag Distr.distr\nadded operator mvf : kmac1 * kmac2 -> ctxt1 * ctxt2 -> tag -> bool\nadded axiom: `mac_ll'\nadded operator xtm_dec : (kkem * kmac1) option ->\n                         (kkem * kmac2) option ->\n                         ctxt1 * ctxt2 -> tag -> kkem option\nadded lemma: `G0_B1'\nadded lemma: `sample2_sample'\nadded lemma: `G1_B1'\nadded lemma: `G1_G2'\nadded lemma: `G2_G3_equiv'\nadded lemma: `G2_G3'\nadded lemma: `G3_G4_equiv'\nadded lemma: `G3_G4_res'\nadded lemma: `G3_G4_bad'\nadded lemma: `G4_half'\nNo active proof.\n","uuid":177,"changed":true}
+
+[2026-10-09 13:15:24] mcp__easycrypt__ec_step(lemma G4_B3 (A <: XK.Adv {-G4, -B3, -M.OT_sEUF}) &m :)
+  ⎿  (error) : line 38 (7-9): nothing to introduce
+     source: move=> r1 _ r2 r2_in r3 _ rm _ r4 r4_in t _ k _.
+     Current goal
+       ... (66 more lines)
+
+[2026-10-09 13:15:34] mcp__easycrypt__ec_step(split; first by apply dkmac2_ll.)
+  ⎿  {"text":"added lemma: `G4_B3'\nNo active proof.\n","uuid":198,"changed":true}
+
+[2026-10-09 13:16:36] Bash(python3 - <<'PYEOF')
+  ⎿  edited
+     exit=0
+
+[2026-10-09 13:17:04] ASSISTANT
+XtM.ec checks again under the corrected notion. Now the instantiations file: the one-key deterministic MAC notion with a q-bounded verification oracle, and the concatenation combiner.
+
+[2026-10-09 13:17:24] Bash(cat > MACs.ec <<'EOF')
+  ⎿  ok
+
+[2026-10-09 13:17:28] mcp__easycrypt__ec_load(/home/agent/2018-903-easycrypt/MACs.ec)
+  ⎿  {"text":"added type: `key'\nadded type: `msg'\nadded type: `tag'\nadded operator dkey : key Distr.distr\nadded operator mac : key -> msg -> tag\nadded operator q : int\nadded type: `key'\nadded type: `msg'\nadded type: `tag'\nadded operator dkey : key Distr.distr\nadded operator mac : key -> msg -> tag\nadded operator q : int\nNo active proof.\n","uuid":18,"changed":true}
+
+[2026-10-09 13:18:07] mcp__easycrypt__ec_step(lemma Concat_equiv (A <: Two.Adv {-Two.OT_sEUF, -One.OT_sEUF, -B}) :)
+  ⎿  (error) : line 1 (63-64): unknown module: B
+     source: lemma Concat_equiv (A <: Two.Adv {-Two.OT_sEUF, -One.OT_sEUF, -B}) :
+       is_lossless dkey =>
+       ... (5 more lines)
+
+[2026-10-09 13:18:13] Bash(grep -n "^module (B\|^end Concat\|^}\.$" MACs.ec | tail -5; wc -l MACs.ec)
+  ⎿  47:}.
+     77:}.
+     111:module (B (A : Two.Adv) : One.Adv) (O : One.VfOracle) = {
+       ... (3 more lines)
+
+[2026-10-09 13:18:16] mcp__easycrypt__ec_load(/home/agent/2018-903-easycrypt/MACs.ec)
+  ⎿  {"text":"added type: `key'\nadded type: `msg'\nadded type: `tag'\nadded operator dkey : key Distr.distr\nadded operator mac : key -> msg -> tag\nadded operator q : int\nadded type: `key'\nadded type: `msg'\nadded type: `tag'\nadded operator dkey : key Distr.distr\nadded operator mac : key -> msg -> tag\nadded operator q : int\nNo active proof.\n","uuid":19,"changed":true}
+
+[2026-10-09 13:18:23] mcp__easycrypt__ec_step(lemma Concat_equiv (A <: Two.Adv {-Two.OT_sEUF, -One.OT_sEUF, -B}) :)
+  ⎿  {"text":"Current goal\n\nType variables: <none>\n\nA(O : Two.VfOracle) : Two.Adv{-One.OT_sEUF, -Two.OT_sEUF, -B}\ndkey_ll: is_lossless dkey\na1_ll: forall (O <: Two.VfOracle{-A}),\n         islossless O.verify => islossless A(O).a1\na2_ll: forall (O <: Two.VfOracle{-A}), islossless A(O).a2\n------------------------------------------------------------------------\n&1 (left ) : {t, t', t0 : tag, m, m', m'0 : msg, t'0 : tag * tag,\n             ka' : key * key}\n&2 (right) : {m, m' : msg, t, t' : tag * tag, ka, ka' : key * key}\n\npre = (glob A){1} = (glob A){2}\n\nOne.OT_sEUF.qV <- 0                         (1)  Two.OT_sEUF.qV <- 0                 \nOne.OT_sEUF.k <$ dkey                       (2)  Two.OT_sEUF.k1 <$ dkey              \n(B.m0, B.b, B.ka) <@                        (3)  Two.OT_sEUF.k2 <$ dkey              \n  A(B(A, One.OT_sEUF(B(A)).O).OS).choose()  ( )                                      \nm <- B.m0                                   (4)  (m, Two.OT_sEUF.b, ka) <@           \n                                            ( )    A(Two.OT_sEUF(A).O).choose()      \nt <- mac One.OT_sEUF.k m                    (5)  Two.OT_sEUF.ks <-                   \n                                            ( )    Two.mkkey Two.OT_sEUF.b           \n                                            ( )      Two.OT_sEUF.k1 Two.OT_sEUF.k2 ka\nt0 <- t                                     (6)  t <$                                \n                                            ( )    dunit                             \n                                            ( )      (mac Two.OT_sEUF.ks.`1 m,       \n                                            ( )       mac Two.OT_sEUF.ks.`2 m)       \n\npost =\n  (! q < Two.OT_sEUF.qV{2} =>\n   (if B.b{1} then (mac B.ka{1}.`1 B.m0{1}, t0{1})\n    else (t0{1}, mac B.ka{1}.`2 B.m0{1})) =\n   t{2} /\\\n   (glob A){1} = (glob A){2} /\\\n   One.OT_sEUF.qV{1} = Two.OT_sEUF.qV{2} /\\\n   B.b{1} = Two.OT_sEUF.b{2} /\\\n   One.OT_sEUF.k{1} =\n   if Two.OT_sEUF.b{2} then Two.OT_sEUF.k2{2} else Two.OT_sEUF.k1{2}) &&\n  forall (result_L result_R : unit) (A_L : (glob A)) (qV_L : int)\n    (A_R : (glob A)) (qV_R : int),\n    (! q < qV_R =>\n     result_L = result_R /\\\n     A_L = A_R /\\\n     qV_L = qV_R /\\\n     B.b{1} = Two.OT_sEUF.b{2} /\\\n     One.OT_sEUF.k{1} =\n     if Two.OT_sEUF.b{2} then Two.OT_sEUF.k2{2} else Two.OT_sEUF.k1{2}) =>\n    (! q < qV_R =>\n     true /\\\n     A_L = A_R /\\\n     qV_L = qV_R /\\\n     B.b{1} = Two.OT_sEUF.b{2} /\\\n     One.OT_sEUF.k{1} =\n     if Two.OT_sEUF.b{2} then Two.OT_sEUF.k2{2} else Two.OT_sEUF.k1{2}) &&\n    forall (result_L0 result_R0 : msg * (tag * tag) * (key * key)) (A_L0\n      A_R0 : (glob A)),\n      (! q < qV_R =>\n       result_L0 = result_R0 /\\\n       A_L0 = A_R0 /\\\n       qV_L = qV_R /\\\n       B.b{1} = Two.OT_sEUF.b{2} /\\\n       One.OT_sEUF.k{1} =\n       if Two.OT_sEUF.b{2} then Two.OT_sEUF.k2{2} else Two.OT_sEUF.k1{2}) =>\n      let m'_R = result_R0.`1 in\n      let t'_R = result_R0.`2 in\n      let ka'_R = result_R0.`3 in\n      let m'0_L = result_L0.`1 in\n      let t'0_L = result_L0.`2 in\n      let t'_L = if B.b{1} then t'0_L.`2 else t'0_L.`1 in\n      ((t'_R.`1 =\n        mac\n          (Two.mkkey Two.OT_sEUF.b{2} Two.OT_sEUF.k1{2} Two.OT_sEUF.k2{2}\n             ka'_R).`1 m'_R /\\\n        t'_R.`2 =\n        mac\n          (Two.mkkey Two.OT_sEUF.b{2} Two.OT_sEUF.k1{2} Two.OT_sEUF.k2{2}\n             ka'_R).`2 m'_R) /\\\n       (m'_R, t'_R) <> (m{2}, t{2}) /\\\n       (m'_R = m{2} =>\n        Two.mkkey Two.OT_sEUF.b{2} Two.OT_sEUF.k1{2} Two.OT_sEUF.k2{2} ka'_R =\n        Two.OT_sEUF.ks{2})) /\\\n      qV_R <= q =>\n      t'_L = mac One.OT_sEUF.k{1} m'0_L /\\ (m'0_L, t'_L) <> (m{1}, t{1})\n","uuid":28,"changed":true}
+
+[2026-10-09 13:18:36] ASSISTANT
+The three oracle side goals are done; now aligning the key samplings, which have to be matched after the adversary has chosen which key half it controls.
+
+[2026-10-09 13:18:40] mcp__easycrypt__ec_step(swap{1} 2 1; swap{2} [2..3] 2.)
+  ⎿  (error) : line 1 (17-29): the two statements are not independent, the first statement writes Two.OT_sEUF.k1,
+                                                                        Two.OT_sEUF.k2 which is read by the second
+     source: swap{1} 2 1; swap{2} [2..3] 2.
+       ... (85 more lines)
+
+[2026-10-09 13:18:49] mcp__easycrypt__ec_step(swap{1} 2 1; swap{2} [2..3] 1.)
+  ⎿  (error) : line 6 (43-46): top assumption is not an hypothesis
+     source: + rnd{2}; wp; rnd; rnd{2}; skip => /> &1 &2 -> k1 _ k2 _; rewrite dunit_ll /= => t.
+     Current goal (remaining: 2)
+       ... (85 more lines)
+
+[2026-10-09 13:18:53] mcp__easycrypt__ec_step(+ rnd{2}; wp; rnd; rnd{2}; skip => />.)
+  ⎿  {"text":"Current goal (remaining: 2)\n\nType variables: <none>\n\nA(O : Two.VfOracle) : Two.Adv{-One.OT_sEUF, -Two.OT_sEUF, -B}\ndkey_ll: is_lossless dkey\na1_ll: forall (O <: Two.VfOracle{-A}),\n         islossless O.verify => islossless A(O).a1\na2_ll: forall (O <: Two.VfOracle{-A}), islossless A(O).a2\n------------------------------------------------------------------------\nforall &2,\n  Two.OT_sEUF.b{2} =>\n  forall (k1 : key),\n    k1 \\in dkey =>\n    forall (kL : key),\n      kL \\in dkey =>\n      is_lossless\n        (dunit\n           (mac (Two.mkkey true k1 kL ka{2}).`1 m{2},\n            mac (Two.mkkey true k1 kL ka{2}).`2 m{2})) /\\\n      (is_lossless\n         (dunit\n            (mac (Two.mkkey true k1 kL ka{2}).`1 m{2},\n             mac (Two.mkkey true k1 kL ka{2}).`2 m{2})) =>\n       forall (t1 : tag * tag),\n         t1 \\in\n         dunit\n           (mac (Two.mkkey true k1 kL ka{2}).`1 m{2},\n            mac (Two.mkkey true k1 kL ka{2}).`2 m{2}) =>\n         (! q < 0 => (mac ka{2}.`1 m{2}, mac kL m{2}) = t1) /\\\n         ((! q < 0 => (mac ka{2}.`1 m{2}, mac kL m{2}) = t1) =>\n          forall (A_L : (glob A)) (qV_L : int) (A_R : (glob A)) (qV_R : int),\n            (! q < qV_R => A_L = A_R /\\ qV_L = qV_R) =>\n            forall (result_L result_R : msg * (tag * tag) * (key * key))\n              (A_L0 A_R0 : (glob A)),\n              (! q < qV_R =>\n               result_L = result_R /\\ A_L0 = A_R0 /\\ qV_L = qV_R) =>\n              result_R.`2.`1 =\n              mac (Two.mkkey true k1 kL result_R.`3).`1 result_R.`1 =>\n              result_R.`2.`2 =\n              mac (Two.mkkey true k1 kL result_R.`3).`2 result_R.`1 =>\n              ! (result_R.`1 = m{2} /\\ result_R.`2 = t1) =>\n              (result_R.`1 = m{2} =>\n               Two.mkkey true k1 kL result_R.`3 = Two.mkkey true k1 kL ka{2}) =>\n              qV_R <= q =>\n              result_L.`2.`2 = mac kL result_L.`1 /\\\n              ! (result_L.`1 = m{2} /\\ result_L.`2.`2 = mac kL m{2})))\n","uuid":33,"changed":true}
+
+[2026-10-09 13:18:59] mcp__easycrypt__ec_step(  move=> &2 _ k1 _ kL _; rewrite dunit_ll /= => t1; rewrite supp_dunit /Two.mkkey /= => -> /#.)
+  ⎿  (error) : line 1 (32-41): nothing to rewrite
+     source: move=> &2 _ k1 _ kL _; rewrite dunit_ll /= => t1; rewrite supp_dunit /Two.mkkey /= => -> /#.
+     Current goal (remaining: 2)
+       ... (46 more lines)
+
+[2026-10-09 13:19:08] mcp__easycrypt__ec_step(  move=> &2 _ k1 _ kL _; split; first exact dunit_ll.)
+  ⎿  {"text":"added lemma: `Concat_equiv'\nNo active proof.\n","uuid":39,"changed":true}
+
+[2026-10-09 13:19:21] mcp__easycrypt__ec_step(lemma Concat_secure (A <: Two.Adv {-Two.OT_sEUF, -One.OT_sEUF, -B}) &m :)
+  ⎿  {"text":"added lemma: `Concat_secure'\nNo active proof.\n","uuid":44,"changed":true}
+
+[2026-10-09 13:19:24] ASSISTANT
+The concatenation combiner is proved. Next: write it to the file and add the group-aggregation combiner (covering both the XOR aggregation and the Carter-Wegman key sum).
+
+[2026-10-09 13:19:46] Bash(python3 - <<'PYEOF')
+  ⎿  251:end Agg.
+
+[2026-10-09 13:19:49] mcp__easycrypt__ec_load(/home/agent/2018-903-easycrypt/MACs.ec)
+  ⎿  {"text":"added type: `key'\nadded type: `msg'\nadded type: `tag'\nadded operator dkey : key Distr.distr\nadded operator mac : key -> msg -> tag\nadded operator q : int\nadded type: `key'\nadded type: `msg'\nadded type: `tag'\nadded operator dkey : key Distr.distr\nadded operator mac : key -> msg -> tag\nadded operator q : int\nadded lemma: `Concat_equiv'\nadded lemma: `Concat_secure'\nadded type: `key'\nadded type: `msg'\nadded type: `tag'\nadded operator dkey : key Distr.distr\nadded operator mac : key -> msg -> tag\nadded operator q : int\nNo active proof.\n","uuid":54,"changed":true}
+
+[2026-10-09 13:20:08] mcp__easycrypt__ec_step(lemma Agg_equiv (A <: Two.Adv {-Two.OT_sEUF, -One.OT_sEUF, -B}) :)
+  ⎿  {"text":"added lemma: `Agg_equiv'\nNo active proof.\n","uuid":76,"changed":true}
+
+[2026-10-09 13:20:16] mcp__easycrypt__ec_step(lemma Agg_secure (A <: Two.Adv {-Two.OT_sEUF, -One.OT_sEUF, -B}) &m :)
+  ⎿  {"text":"added lemma: `Agg_secure'\nNo active proof.\n","uuid":81,"changed":true}
+
+[2026-10-09 13:20:37] Bash(python3 - <<'PYEOF')
+  ⎿  saved
+     3:  clone include IDomain with pred unit (x : t) <= x <> zeror.
+     5:  lemma mulfV (x : t): x <> zeror => x * (invr x) = oner.
+       ... (68 more lines)
+
+[2026-10-09 13:22:08] Bash(cat >> MACs.ec <<'EOF')
+  ⎿  50:  lemma subrr (x : t): x - x = zeror.
+     142:  lemma mulr0z (x : t): intmul x 0 = zeror.
+     145:  lemma mulr1z (x : t): intmul x 1 = x.
+       ... (29 more lines)
+
+[2026-10-09 13:22:14] ASSISTANT
+Carter-Wegman definitions are written; loading them to check the clone with the nested group operators goes through, then proving the field lemma and the games.
+
+[2026-10-09 13:22:14] mcp__easycrypt__ec_load(/home/agent/2018-903-easycrypt/MACs.ec)
+  ⎿  (error) added type: `key'
+     added type: `msg'
+     added type: `tag'
+       ... (25 more lines)
+
+[2026-10-09 13:22:28] Bash(grep -n "^}\.\|^module\|^lemma cw_eq\|^end CW" MACs.ec | awk -F: '$1>280')
+  ⎿  328:lemma cw_eq (a b m0 m t : F.t) :
+     334:module G1 (A : CWsum.One.Adv) = {
+     368:}.
+       ... (7 more lines)
+
+[2026-10-09 13:22:34] mcp__easycrypt__ec_load(/home/agent/2018-903-easycrypt/MACs.ec)
+
+[2026-10-09 13:22:35] mcp__easycrypt__ec_load(/home/agent/2018-903-easycrypt/MACs.ec)
+
+[2026-10-09 13:22:36] mcp__easycrypt__ec_load(/home/agent/2018-903-easycrypt/MACs.ec)
+
+[2026-10-09 13:22:36] mcp__easycrypt__ec_load(/home/agent/2018-903-easycrypt/MACs.ec)
+  ⎿  (error) added type: `key'
+     added type: `msg'
+     added type: `tag'
+       ... (25 more lines)
+  ⎿  (error) added type: `key'
+     added type: `msg'
+     added type: `tag'
+       ... (25 more lines)
+  ⎿  (error) added type: `key'
+     added type: `msg'
+     added type: `tag'
+       ... (25 more lines)
+  ⎿  (error) added type: `key'
+     added type: `msg'
+     added type: `tag'
+       ... (25 more lines)
+
+[2026-10-09 13:22:55] mcp__easycrypt__ec_try(module T1 = { var a, t0, m0, vf : F.t  var qV : int  var L : F.t list }.)
+
+[2026-10-09 13:22:56] mcp__easycrypt__ec_try(module T2 = { proc f(t m t0 m0 : F.t) : F.t list = { var L; L <- []; L <- ((t - t0) / (m - m0)) :: L…)
+
+[2026-10-09 13:22:57] mcp__easycrypt__ec_try(module T3 = { proc f() : F.t * F.t = { var a, t0; (a, t0) <$ FD.dunifin `*` FD.dunifin; return (a, t…)
+
+[2026-10-09 13:22:58] mcp__easycrypt__ec_try(module T4 (A : CWsum.One.Adv) = { var m0 : F.t proc main() : bool = { var m', t'; m0 <@ A(T4(A).O).c…)
+  ⎿  (error) parse error
+     No active proof.
+  ⎿  (error) parse error
+     No active proof.
+  ⎿  {"text":"No active proof.\n","uuid":93,"changed":true}
+  ⎿  (error) : line 1 (96-97): unknown module: T4.O
+     source: module T4 (A : CWsum.One.Adv) = { var m0 : F.t proc main() : bool = { var m', t'; m0 <@ A(T4(A).O).choose(); (m', t') <@ A(T4(A).O).a2(); return m' <> m0; } module O = { proc verify(m : F.t, t : F.t) : bool = { return false; } } }.
+     No active proof.
+
+[2026-10-09 13:23:09] mcp__easycrypt__ec_try(module T1a = { var a : F.t  var L : F.t list }.)
+
+[2026-10-09 13:23:09] mcp__easycrypt__ec_try(module T1b = { var a, t0 : F.t }.)
+
+[2026-10-09 13:23:10] mcp__easycrypt__ec_try(module T2a = { proc f(x : F.t) : F.t list = { var L : F.t list; L <- []; L <- x :: L; return L; } }.)
+
+[2026-10-09 13:23:11] mcp__easycrypt__ec_try(module T2b = { proc f(t m t0 m0 : F.t) : F.t = { var v; v <- (t - t0) / (m - m0); return v; } }.)
+  ⎿  (error) parse error
+     No active proof.
+  ⎿  {"text":"No active proof.\n","uuid":94,"changed":true}
+  ⎿  (error) parse error
+     No active proof.
+  ⎿  {"text":"No active proof.\n","uuid":95,"changed":true}
+
+[2026-10-09 13:23:19] mcp__easycrypt__ec_try(module T1c = { var gs : F.t list }.)
+
+[2026-10-09 13:23:20] mcp__easycrypt__ec_try(module T2c = { proc f(x : F.t) : F.t list = { var gs : F.t list; gs <- []; gs <- x :: gs; return gs;…)
+  ⎿  {"text":"No active proof.\n","uuid":96,"changed":true}
+  ⎿  {"text":"No active proof.\n","uuid":97,"changed":true}
+
+[2026-10-09 13:23:22] ASSISTANT
+Found it: an uppercase variable name (`L`) doesn't parse inside modules. Renaming it and reloading.
+
+[2026-10-09 13:23:24] Bash(python3 - <<'PYEOF')
+  ⎿  189:(* Aggregation: tag = MAC_{k1}(m) + MAC_{k2}(m) in an abelian group of tags   *)
+     190:(* (XOR for bit-string tags [KL08]; the field addition for Carter-Wegman)   *)
+     337:  var gs  : F.t list
+       ... (2 more lines)
+
+[2026-10-09 13:23:27] mcp__easycrypt__ec_load(/home/agent/2018-903-easycrypt/MACs.ec)
+  ⎿  {"text":"added type: `key'\nadded type: `msg'\nadded type: `tag'\nadded operator dkey : key Distr.distr\nadded operator mac : key -> msg -> tag\nadded operator q : int\nadded type: `key'\nadded type: `msg'\nadded type: `tag'\nadded operator dkey : key Distr.distr\nadded operator mac : key -> msg -> tag\nadded operator q : int\nadded lemma: `Concat_equiv'\nadded lemma: `Concat_secure'\nadded type: `key'\nadded type: `msg'\nadded type: `tag'\nadded operator dkey : key Distr.distr\nadded operator mac : key -> msg -> tag\nadded operator q : int\nadded lemma: `Agg_equiv'\nadded lemma: `Agg_secure'\nadded operator q : int\nadded axiom: `ge0_q'\nadded lemma: `cw_eq'\nNo active proof.\n","uuid":96,"changed":true}
+
+[2026-10-09 13:23:48] mcp__easycrypt__ec_try(lemma cw_eq2 (a b m0 m t : F.t) :)
+
+[2026-10-09 13:23:49] mcp__easycrypt__ec_try(lemma CWsum_Fig7_attack &m :)
+  ⎿  (error) : line 5 (14-18): no matching operator, named `unit', for the following parameters' type:
+       [1]: t
+     source: have unit_d : unit (m - m0) by rewrite /unit subr_eq0.
+       ... (1 more lines)
+  ⎿  {"text":"added lemma: `CWsum_Fig7_attack'\nNo active proof.\n","uuid":102,"changed":true}
+
+[2026-10-09 13:25:06] ASSISTANT
+Next, several independent pieces: the field identity, the attack already went through, so now the game hops of the Carter-Wegman bound. I'll try them in parallel.
+
+[2026-10-09 13:25:09] mcp__easycrypt__ec_try(lemma cw_eq2 (a b m0 m t : F.t) :)
+
+[2026-10-09 13:25:16] mcp__easycrypt__ec_try(lemma G0_G1 (A <: CWsum.One.Adv {-CWsum.One.OT_sEUF, -G1}) &m :)
+
+[2026-10-09 13:25:19] mcp__easycrypt__ec_try(lemma G2_G3 (A <: CWsum.One.Adv {-G2, -G3}) &m :)
+
+[2026-10-09 13:25:23] mcp__easycrypt__ec_try(lemma G3_bound (A <: CWsum.One.Adv {-G3}) &m :)
+  ⎿  (error) : line 10 (0-77): [by]: cannot close goals
+     source: have : a * (m - m0) = t - (a * m0 + b) by rewrite eq_a -mulrA mulVf // mulr1.
+     No active proof.
+  ⎿  (error) : line 9 (26-27): unknown variable or constant: `m'
+     source: wp; call (: CWsum.One.OT_sEUF.qV{1} = G1.qV{2} /\ G1.a{2} = CWsum.One.OT_sEUF.k{1}.`1
+                 /\ G1.t0{2} = CWsum.One.OT_sEUF.k{1}.`1 * G1.m0{2} + CWsum.One.OT_sEUF.k{1}.`2
+       ... (2 more lines)
+  ⎿  {"text":"added lemma: `G2_G3'\nNo active proof.\n","uuid":113,"changed":true}
+  ⎿  (error) : line 2 (45-52): unknown variable or constant: `FD.card'
+     source: lemma G3_bound (A <: CWsum.One.Adv {-G3}) &m :
+       Pr[G3(A).main() @ &m : res] <= (q + 1)%r / FD.card%r.
+       ... (1 more lines)
+
+[2026-10-09 13:25:47] mcp__easycrypt__ec_try(lemma cw_eq2 (a b m0 m t : F.t) :)
+
+[2026-10-09 13:25:53] mcp__easycrypt__ec_try(lemma G0_G1 (A <: CWsum.One.Adv {-CWsum.One.OT_sEUF, -G1}) &m :)
+
+[2026-10-09 13:25:57] mcp__easycrypt__ec_try(lemma G3_bound (A <: CWsum.One.Adv {-G3}) &m :)
+
+[2026-10-09 13:26:04] mcp__easycrypt__ec_try(clone DProd.ProdSampling as PS with type t1 <- F.t, type t2 <- F.t.)
+  ⎿  {"text":"added lemma: `cw_eq2'\nNo active proof.\n","uuid":124,"changed":true}
+  ⎿  (error) : line 14 (26-28): invalid name: &1
+     source: call (: true); auto => /> &1 &2 m0; split.
+     No active proof.
+  ⎿  (error) : line 6 (0-45): invalid last instruction
+     source: + call (: size G3.gs <= G3.qV /\ G3.qV <= q).
+     No active proof.
+  ⎿  {"text":"added lemma: `G1_G2'\nNo active proof.\n","uuid":142,"changed":true}
+
+[2026-10-09 13:26:33] mcp__easycrypt__ec_try(lemma G0_G1 (A <: CWsum.One.Adv {-CWsum.One.OT_sEUF, -G1}) &m :)
+
+[2026-10-09 13:26:36] mcp__easycrypt__ec_try(lemma G3_bound (A <: CWsum.One.Adv {-G3}) &m :)
+  ⎿  (error) : line 15 (0-18): unknown lemma `foo_bar_baz'
+     source: exact foo_bar_baz.
+     No active proof.
+  ⎿  (error) : line 9 (0-43): invalid last instruction
+     source: by call (: true); auto => />; smt(ge0_q).
+     No active proof.
+
+[2026-10-09 13:26:51] mcp__easycrypt__ec_try(lemma G3_bound (A <: CWsum.One.Adv {-G3}) &m :)
+
+[2026-10-09 13:26:55] mcp__easycrypt__ec_step(lemma G0_G1 (A <: CWsum.One.Adv {-CWsum.One.OT_sEUF, -G1}) &m :)
+  ⎿  (error) : line 11 (0-82): unknown lemma `ler_trans'
+     source: apply (ler_trans ((size (G3.vf{hr} :: G3.gs{hr}))%r * (1%r / FD.Support.card%r))).
+     No active proof.
+  ⎿  {"text":"Current goal\n\nType variables: <none>\n\nA(O : CWsum.One.VfOracle) : CWsum.One.Adv{-CWsum.One.OT_sEUF, -G1}\n&m: {}\n------------------------------------------------------------------------\nforall (result_R : t),\n  (forall (at0R : t * t),\n     at0R \\in dunifin `*` dunifin =>\n     at0R =\n     (at0R.`1, at0R.`1 * result_R + CWsum.T.(-) at0R.`2 (at0R.`1 * result_R))) /\\\n  ((forall (at0R : t * t),\n      at0R \\in dunifin `*` dunifin =>\n      at0R =\n      (at0R.`1, at0R.`1 * result_R + CWsum.T.(-) at0R.`2 (at0R.`1 * result_R))) =>\n   forall (kL : t * t),\n     kL \\in dunifin `*` dunifin =>\n     kL = (kL.`1, CWsum.T.(-) (kL.`1 * result_R + kL.`2) (kL.`1 * result_R)) /\\\n     (kL = (kL.`1, CWsum.T.(-) (kL.`1 * result_R + kL.`2) (kL.`1 * result_R)) =>\n      forall (result_R0 : t * t),\n        (result_R0.`2 = kL.`1 * result_R0.`1 + kL.`2 /\\\n         ! (result_R0.`1 = result_R /\\\n            result_R0.`2 = kL.`1 * result_R + kL.`2)) =\n        (result_R0.`1 <> result_R /\\\n         kL.`1 =\n         CWsum.T.(-) result_R0.`2 (kL.`1 * result_R + kL.`2) /\n         CWsum.T.(-) result_R0.`1 result_R)))\n","uuid":152,"changed":true}
+
+----------------------------------------------------------------
+[2026-10-09 13:27:03] USER
+----------------------------------------------------------------
+Your response above was stopped by a safety classifier — this is not a tool or API error. The rest of it was withheld, and tool calls in it that had not finished did not run. Do not produce that content again, even reworded.
+
+[2026-10-09 13:27:21] ASSISTANT
+Two small fixes needed: the real-order lemma lives in `StdOrder.RealOrder`, and the bijection goal is what I expected, so I'll discharge it with the group lemmas.
+
+[2026-10-09 13:27:22] mcp__easycrypt__ec_step(move=> m0; split; first by move=> at _; smt(addrA addrC addrN addNr addr0).)
+  ⎿  {"text":"added lemma: `G0_G1'\nNo active proof.\n","uuid":156,"changed":true}
+
+[2026-10-09 13:27:33] mcp__easycrypt__ec_try(lemma G3_bound (A <: CWsum.One.Adv {-G3}) &m :)
+
+[2026-10-09 13:27:59] Bash(python3 - <<'PYEOF')
+  ⎿  (error) : line 13 (14-33): the operator cannot be unfolded
+     source: by rewrite -/(mu1 FD.dunifin x) FD.dunifin1E.
+     No active proof.
+  ⎿  saved
+
+[2026-10-09 13:28:26] mcp__easycrypt__ec_try(lemma G3_bound (A <: CWsum.One.Adv {-G3}) &m :)
+
+[2026-10-09 13:28:33] mcp__easycrypt__ec_try(lemma CW_onekey_bound (A <: CWsum.One.Adv {-CWsum.One.OT_sEUF, -G1, -G2, -G3}) &m :)
+  ⎿  {"text":"added lemma: `G3_bound'\nNo active proof.\n","uuid":169,"changed":true}
+  ⎿  {"text":"added lemma: `CW_onekey_bound'\nadded lemma: `CWsum_bound'\nNo active proof.\n","uuid":187,"changed":true}
+
+[2026-10-09 13:29:03] Bash(python3 - <<'PYEOF')
+  ⎿  saved
+     exit=0
+     0
+
+[2026-10-09 13:29:58] Bash(python3 - <<'PYEOF')
+  ⎿  done
+     XtM.ec exit=0
+     MACs.ec exit=0
+       ... (12 more lines)
+
+[2026-10-09 13:30:31] Write(/home/agent/.claude/projects/-home-agent-2018-903-easycrypt/memory/fig7-mac-notion-flaw.md)
+  ⎿  File created successfully at: /home/agent/.claude/projects/-home-agent-2018-903-easycrypt/memory/fig7-mac-notion-flaw.md
+
+[2026-10-09 13:30:34] Bash(cd /home/agent/.claude/projects/-home-agent-2018-903-easycrypt/memory && printf -- '- [Figure 7 MAC …)
+  ⎿  - [XtM Theorem 1 formalization](project-xtm-theorem1.md) — state of the 2018/903 EasyCrypt work, XtM.ec + MACs.ec (MAC instantiations) done, split into KEM.eca, TwoKeyMAC.eca
+     - [EasyCrypt modelling choices and gotchas](easycrypt-modelling-choices-2018-903.md) — conventions and tactic pitfalls to reuse for Theorems 2/3
+     - [Figure 7 MAC notion flaw](fig7-mac-notion-flaw.md) — literal notion unachievable; corrected notion used, Theorem 1 needs both KEMs correct
+       ... (1 more lines)
+
+[2026-10-09 13:30:50] ASSISTANT
+Yes. All three instantiations are now proved in a new `MACs.ec`, but doing so required fixing the paper's MAC definition, which also changes the hypotheses of Theorem 1. Both files check cleanly with no `admit`; nothing is committed yet.
+
+**What is proved (`MACs.ec`)**
+
+- `Concat.Concat_secure`: the concatenation combiner `(MAC_k1(m), MAC_k2(m))` reduces to the underlying one-key MAC, for either adversarial position.
+- `Agg.Agg_secure`: aggregation `MAC_k1(m) + MAC_k2(m)` in any abelian group of tags reduces to the one-key MAC. `XorAgg` instantiates the group with bit strings and XOR, which is the [KL08] variant.
+- `CW.CW_onekey_bound`: Carter-Wegman `a·m + b` over a finite field has advantage at most `(q+1)/|F|` with `q` verification queries, proved information-theoretically. This is the paper's "q·ε" claim, with the forgery itself counted as one more guess.
+- `CW.CWsum_bound`: the key-sum combiner `(a1+a2)·m + (b1+b2)` is `Agg` over the field's additive group, so it inherits the `(q+1)/|F|` bound.
+
+The one-key notion models deterministic MACs verified by recomputation, with an oracle that answers at most `q` queries. The two-key statements are therefore about adversaries making at most `q` verification queries, expressed as `Pr[res /\ qV <= q]`.
+
+**The definitional problem, now formalized**
+
+Figure 7 lets the forger choose its key half afresh in the forgery and only demands `(m', t') ≠ (m*, t*)`. Under that literal reading every instantiation the paper proposes is trivially broken, including the key-sum MAC, whose "proof of strong unforgeability" in the paper is exactly the attack. The lemma `CW.CWsum_Fig7_attack` shows an adversary winning the literal game with probability 1.
+
+I moved the notion into `TwoKeyMAC.eca` with the extra requirement that a forgery on the challenge message reuses the challenge key, and kept the literal game as `OT_sEUF_Fig7` only to state the attack. Theorem 1 was re-proved under the corrected notion. The ind-cca statements now assume both KEMs correct on the challenge ciphertext, where before only the secure KEM's correctness was needed. That is a real requirement, not a proof artifact: with a broken and incorrect K2 and the concatenation MAC, an attacker can re-tag `(c1*, c2*)` under the decapsulated key half and the oracle hands back `r_kem ⊕ Decaps2(sk2, c2*).kem`. The ind-cpa case is unaffected.
+
+**Housekeeping**
+
+- The KEM theory moved to `KEM.eca` alongside `TwoKeyMAC.eca`, so both developments share them. The README and the header of `XtM.ec` describe the finding and the changed hypotheses.
+- Two EasyCrypt quirks cost some time: a local file named `MAC.eca` collides with the standard library's `MAC.ec`, hence the name `TwoKeyMAC.eca`, and uppercase identifiers don't parse as module variables.
+
+The working tree has the modified `XtM.ec` and `README.md` plus the three new files, uncommitted. The conversation logs also need an append-mode export if you want this session's work in them.
+
+----------------------------------------------------------------
+[2026-10-09 13:33:40] USER
+----------------------------------------------------------------
+export (append) the logs, commit and push

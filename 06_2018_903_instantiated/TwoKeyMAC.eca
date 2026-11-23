@@ -1,0 +1,104 @@
+(* ------------------------------------------------------------------------ *)
+(* Two-key MACs and one-time strong unforgeability with multiple             *)
+(* verifications, against an adversary that chooses one of the two keys     *)
+(* (Section 3.1.2, Figure 7 of ePrint 2018/903).                            *)
+(*                                                                          *)
+(* Figure 7 lets the adversary pick its key half k'_b afresh in the forgery *)
+(* (m', t', k'_b). Read literally, that makes the notion unachievable: for  *)
+(* any MAC whose tags depend on the adversarial half, re-tagging the         *)
+(* challenge message under a different adversarial half gives a valid       *)
+(* (m*, t') <> (m*, t* ). The paper's own instantiations fall to this        *)
+(* (see MACs.ec, lemma CWsum_Fig7_attack). The reduction of Theorem 1 never *)
+(* needs such forgeries: the adversarial half it supplies is a function of  *)
+(* the message. OT_sEUF below therefore additionally requires that a forgery *)
+(* on the challenge message reuses the challenge key; OT_sEUF_Fig7 is the    *)
+(* literal game, kept only to state the attack.                             *)
+(* ------------------------------------------------------------------------ *)
+require import AllCore Distr.
+
+type key1, key2, msg, tag.
+
+op dkey1 : key1 distr.
+op dkey2 : key2 distr.
+
+op mac : key1 * key2 -> msg -> tag distr.
+op mvf : key1 * key2 -> msg -> tag -> bool.
+
+(* the key used in the experiment: b = true means the adversary supplies the
+   first key (k* = (k*_1, k_2)), b = false the second (k* = (k_1, k*_2))     *)
+op mkkey (b : bool) (k1 : key1) (k2 : key2) (ka : key1 * key2) : key1 * key2 =
+  if b then (ka.`1, k2) else (k1, ka.`2).
+
+module type VfOracle = {
+  proc verify(m : msg, t : tag, ka : key1 * key2) : bool
+}.
+
+(* A1 is split into the choice of the message (and key) and the stage with the
+   verification oracle; A2 outputs the forgery without oracle access           *)
+module type Adv (O : VfOracle) = {
+  proc choose() : msg * bool * (key1 * key2) { }
+  proc a1(t : tag) : unit { O.verify }
+  proc a2() : msg * tag * (key1 * key2) { }
+}.
+
+module OT_sEUF (A : Adv) = {
+  var k1 : key1
+  var k2 : key2
+  var b  : bool
+  var ks : key1 * key2
+  var qV : int
+
+  module O = {
+    proc verify(m : msg, t : tag, ka : key1 * key2) : bool = {
+      qV <- qV + 1;
+      return mvf (mkkey b k1 k2 ka) m t;
+    }
+  }
+
+  proc main() : bool = {
+    var m, m' : msg;
+    var t, t' : tag;
+    var ka, ka' : key1 * key2;
+
+    qV <- 0;
+    k1 <$ dkey1;
+    k2 <$ dkey2;
+    (m, b, ka) <@ A(O).choose();
+    ks <- mkkey b k1 k2 ka;
+    t <$ mac ks m;
+    A(O).a1(t);
+    (m', t', ka') <@ A(O).a2();
+    return mvf (mkkey b k1 k2 ka') m' t' /\ (m', t') <> (m, t)
+           /\ (m' = m => mkkey b k1 k2 ka' = ks);
+  }
+}.
+
+(* the literal game of Figure 7 *)
+module OT_sEUF_Fig7 (A : Adv) = {
+  var k1 : key1
+  var k2 : key2
+  var b  : bool
+  var qV : int
+
+  module O = {
+    proc verify(m : msg, t : tag, ka : key1 * key2) : bool = {
+      qV <- qV + 1;
+      return mvf (mkkey b k1 k2 ka) m t;
+    }
+  }
+
+  proc main() : bool = {
+    var m, m' : msg;
+    var t, t' : tag;
+    var ka, ka' : key1 * key2;
+
+    qV <- 0;
+    k1 <$ dkey1;
+    k2 <$ dkey2;
+    (m, b, ka) <@ A(O).choose();
+    t <$ mac (mkkey b k1 k2 ka) m;
+    A(O).a1(t);
+    (m', t', ka') <@ A(O).a2();
+    return mvf (mkkey b k1 k2 ka') m' t' /\ (m', t') <> (m, t);
+  }
+}.

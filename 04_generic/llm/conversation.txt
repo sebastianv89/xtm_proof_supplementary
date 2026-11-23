@@ -1,0 +1,1752 @@
+ ▐▛███▛█   Claude Code v2.1.294
+▝▜██████▀  Fable 5.1 · Claude Team
+ ▝▝   ▝▝   ~/xtm_proof
+
+  Get to finished work sooner with Opus 5.5. Switch anytime with /model.
+
+❯ Please formalize the proof in Theorem 1 (paper/main.tex) in EasyCrypt         
+
+● I'll start by reading the paper and looking at what EasyCrypt material already
+  exists in the repo.
+
+  Listed 1 directory, ran 1 shell command (ctrl+o to expand)
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ continue                                                                      
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● I've finished reading the paper: Theorem 1 bounds the IND-CCA advantage of XtM
+  via Lemma 1 (games G0..G7) and a symmetric Lemma 2. Before designing the
+  EasyCrypt development, I'll check some stdlib details—product sampling,
+  maxr/minr, oracle-restriction syntax, and up-to-bad call behavior. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● I'll use the stdlib's KEM theory with its IND-CCA game as a model, so I'm
+  reviewing its exact definitions, the real-number max/min lemmas, and how this
+  EasyCrypt version's up-to-bad call tactic phrases its postcondition, since
+  that will shape the G2/G3 hop. · summary
+
+  Called easycrypt 2 times, ran 3 shell commands (ctrl+o to expand)
+
+● Since the up-to-bad call only gives !bad{2} => ={res} /\ I, I'll derive the
+  two-sided bound from two one-sided equivalences, tracking forged{1} => 
+  forged{2} in the invariant. Before writing it up, I'll check whether module
+  types from different clones are structurally compatible (needed for Lemma 2's
+  symmetry argument) and which distribution lemmas are available. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Both checks passed, confirming module types across clones are compatible, so
+  the symmetry argument for Lemma 2 holds. Now I'll write the EasyCrypt
+  development—definitions, games, reductions—and verify typechecking before
+  proving the hops. · summary
+
+● Bash(cat > easycrypt/XtM.ec <<'EOF'
+      (*
+      ------------------------------------------------------------------------…)
+  ⎿  [critical] [easycrypt/XtM.ec: line 1 (0) to line 20 (59)] cannot locat
+     e theory `RealOrder'
+
+     exit=1
+  ⎿  1 file changed (binary, mode only or too large to show)
+
+● Bash(sed -i 's/^require import AllCore Distr DProd Real RealOrder
+      StdOrder.$/require import AllCore Distr DProd Real StdOrder.\n(*---*)
+      import RealOrder./' easycrypt…)
+  ⎿  exit=0
+  ⎿  Updated easycrypt/XtM.ec (+2 -1)
+      17       parsing on line `parse' of the combiner unambiguous, and t
+          he MAC
+      18       message c1 || c2 is `encode c1 c2' for an injective `encod
+          e'.
+      19     ------------------------------------------------------------
+          ------------ *)
+      20 -require import AllCore Distr DProd Real RealOrder StdOrder.    
+      20 +require import AllCore Distr DProd Real StdOrder.              
+      21 +(*---*) import RealOrder.                                      
+      22  
+      23  (* ------------------------------------------------------------
+          ------------ *)
+      24  (* Key material shared by the two KEMs and the MAC             
+                        *)
+  ⎿  Created easycrypt/XtM.eco (+183 -0)
+        1 +{                                                             
+        2 +  "version": 4,                                               
+        3 +  "echash": "r2026.09-68-g26b6596",                           
+        4 +  "root": { "kind": "ec", "digest": "a658a7cf345b14d4612dfee2e
+          +58b72e0" },                                                   
+        5 +  "trace": null,                                              
+        6 +  "depends": {                                                
+        7 +    "AlgTactic": {                                            
+        8 +      "direct": false,                                        
+        9 +      "kind": "ec",                                           
+       10 +      "digest": "850cd748ba64fbbb969579c57fb7186d"            
+       11 +    },                                                        
+       12 +    "AllCore": {                                              
+       13 +      "direct": true,                                         
+       14 +      "kind": "ec",                                           
+       15 +      "digest": "530d964738d9a6b9093986916c5225d1"            
+       16 +    },                                                        
+       17 +    "Bigalg": {                                               
+       18 +      "direct": false,                                        
+       19 +      "kind": "ec",                                           
+       20 +      "digest": "01e002c251a9ee3637487ae04e121262"            
+       21 +    },                                                        
+       22 +    "Bigop": {                                                
+       23 +      "direct": false,                                        
+       24 +      "kind": "eca",                                          
+       25 +      "digest": "c46fd904853ed28cadb5055c0b335071"            
+       26 +    },                                                        
+       27 +    "Binomial": {                                             
+       28 +      "direct": false,                                        
+       29 +      "kind": "ec",                                           
+       30 +      "digest": "c8a1d70f0d09333184adfc66d9711258"            
+       31 +    },                                                        
+       32 +    "Bool": {                                                 
+       33 +      "direct": false,                                        
+       34 +      "kind": "ec",                                           
+       35 +      "digest": "62eccfce391e38a3470506f7e36dc115"            
+       36 +    },                                                        
+       37 +    "Core": {                                                 
+       38 +      "direct": false,                                        
+       39 +      "kind": "ec",                                           
+       40 +      "digest": "673fa80fe1dc2280f07d4900620b9d0e"            
+     … 143 more lines (ctrl+o to expand)
+
+● All definitions typecheck. Now I'll restructure the two oracles into
+  standalone modules for cleaner adversary losslessness instantiation, and check
+  stdlib examples for the exact transitivity syntax needed for the
+  product-sampling step. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● I have what I need: outline plus rewrite equiv handle the product-sampling
+  conversion. Now restructuring the two oracles into standalone modules and then
+  proving hop by hop interactively.
+
+● Bash(python3 - <<'EOF'
+      import re…)
+  ⎿  [critical] [easycrypt/XtM.ec: line 49 (63-67)] unknown type name: mkey
+
+     exit=1
+  ⎿  Updated easycrypt/XtM.ec (+30 -24)
+      44  lemma dkey_funi : is_funiform dkey.
+      45  proof. exact (is_full_funiform _ dkey_fu dkey_uni). qed.
+      46  
+      47 +(* sampling a pair from the product distribution, or its compon
+         +ents one                                                       
+      48 +   after the other, is the same thing *)                       
+      49 +clone DProd.ProdSampling as PS with type t1 <- key, type t2 <- 
+         +mkey.                                                          
+      50 +                                                               
+      51  (* the MAC key part k^m of a KEM key, and the uniform distribut
+          ion on it     *)
+      52  type mkey.
+      53  op dmkey : mkey distr.
+     ...
+       72    proc forge(t : tag) : unit { O.verify }
+       73  }.
+       74  
+       71 -module OTSUFCMAM (A : MAC_Adversary) = {                      
+       75 +(* the Verify oracle, with the challenger's state *)          
+       76 +module OVer = {                                               
+       77    var k    : mkey
+       78    var ms   : msg
+       79    var ts   : tag
+       80    var flag : bool
+       81  
+       77 -  module O = {                                                
+       78 -    proc verify(m : msg, t : tag) : bool = {                  
+       79 -      var v;                                                  
+       80 -      v <- (mac k m = t);                                     
+       81 -      if (v /\ (m, t) <> (ms, ts)) flag <- true;              
+       82 -      return v;                                               
+       83 -    }                                                         
+       82 +  proc verify(m : msg, t : tag) : bool = {                    
+       83 +    var v;                                                    
+       84 +    v <- (mac k m = t);                                       
+       85 +    if (v /\ (m, t) <> (ms, ts)) flag <- true;                
+       86 +    return v;                                                 
+       87    }
+       88 +}.                                                            
+       89  
+       90 +module OTSUFCMAM (A : MAC_Adversary) = {                      
+       91    proc main() : bool = {
+       87 -    k    <$ dmkey;                                            
+       88 -    flag <- false;                                            
+     … 47 more lines (ctrl+o to expand)
+
+● Bash(python3 - <<'EOF'
+      p='easycrypt/XtM.ec'…)
+  ⎿  exit=0
+     442:end XtMProof.
+  ⎿  Updated easycrypt/XtM.ec (+4 -4)
+      44  lemma dkey_funi : is_funiform dkey.
+      45  proof. exact (is_full_funiform _ dkey_fu dkey_uni). qed.
+      46  
+      47 -(* sampling a pair from the product distribution, or its compon
+         -ents one                                                       
+      48 -   after the other, is the same thing *)                       
+      49 -clone DProd.ProdSampling as PS with type t1 <- key, type t2 <- 
+         -mkey.                                                          
+      50 -                                                               
+      47  (* the MAC key part k^m of a KEM key, and the uniform distribut
+          ion on it     *)
+      48  type mkey.
+      49  op dmkey : mkey distr.
+     ...
+      51  axiom dmkey_uni : is_uniform dmkey.
+      52  axiom dmkey_fu : is_full dmkey.
+      53  
+      54 +(* sampling a pair from the product distribution, or its compon
+         +ents one                                                       
+      55 +   after the other, is the same thing *)                       
+      56 +clone DProd.ProdSampling as PS with type t1 <- key, type t2 <- 
+         +mkey.                                                          
+      57 +                                                               
+      58  (* ------------------------------------------------------------
+          ------------ *)
+      59  (* Canonical MAC and its OT-SUF-CMA-M security experiment (List
+          ing 2)        *)
+      60  
+  ⎿  Updated easycrypt/XtM.eco (+1 -1)
+      1  {
+      2    "version": 4,
+      3    "echash": "r2026.09-68-g26b6596",
+      4 -  "root": { "kind": "ec", "digest": "a658a7cf345b14d4612dfee2e58
+        -b72e0" },                                                       
+      4 +  "root": { "kind": "ec", "digest": "4601a156edeb8e77c7a28eeaf84
+        +fd163" },                                                       
+      5    "trace": null,
+      6    "depends": {
+      7      "AlgTactic": {
+
+● Bash(python3 - <<'EOF'
+      p='easycrypt/XtM.ec'…)
+  ⎿  469:proc; inline *.
+  ⎿  Updated easycrypt/XtM.ec (+29 -0)
+      439    }
+      440  }.
+      441  
+      442 +(* -----------------------------------------------------------
+          +------------- *)                                              
+      443 +(* The game hops of Lemma 1                                   
+          +               *)                                             
+      444 +                                                              
+      445 +section HOPS.                                                 
+      446 +                                                              
+      447 +declare module K1 <: KEM1.Scheme{-V, -KEM1.OCCA, -XtMK.OCCA, -
+          +OVer}.                                                        
+      448 +declare module K2 <: KEM2.Scheme{-V, -KEM1.OCCA, -XtMK.OCCA, -
+          +OVer, -K1}.                                                   
+      449 +declare module A  <: XtMK.Adversary{-V, -KEM1.OCCA, -XtMK.OCCA
+          +, -OVer, -K1, -K2}.                                           
+      450 +                                                              
+      451 +declare axiom K1_keygen_ll : islossless K1.keygen.            
+      452 +declare axiom K1_encaps_ll : islossless K1.encaps.            
+      453 +declare axiom K2_keygen_ll : islossless K2.keygen.            
+      454 +declare axiom K2_encaps_ll : islossless K2.encaps.            
+      455 +declare axiom A_ll : forall (O <: XtMK.CCA_Oracle{-A}),       
+      456 +  islossless O.dec => islossless A(O).guess.                  
+      457 +                                                              
+      458 +(* G0 -> G1: the games differ only if one of the challenge enc
+          +apsulations                                                   
+      459 +   fails to decapsulate correctly *)                          
+      460 +op nobad (sk1 : skey1) (c1 : ctxt1) (k1 : key * mkey)         
+      461 +         (sk2 : skey2) (c2 : ctxt2) (k2 : key * mkey) : bool =
+      462 +  decaps1 sk1 c1 = Some k1 /\ decaps2 sk2 c2 = Some k2.       
+      463 +                                                              
+      464 +equiv hop0_equiv :                                            
+      465 +  XtMK.INDCCA(XtM(K1, K2), A).main ~ G1(K1, K2, A).main :     
+      466 +  ={glob A, glob K1, glob K2} /\ !b{1} ==>                    
+      467 +  (nobad V.sk1 V.c1s V.k1s V.sk2 V.c2s V.k2s){2} => ={res}.   
+      468 +proof.                                                        
+      469 +proc; inline *.                                               
+      470 +                                                              
+      471  end XtMProof.
+
+  Called easycrypt 6 times (ctrl+o to expand)
+
+● Hop 0 (correctness) equivalence is proven. Saving it to the file and adding
+  the probability-level version together with the two correctness-game
+  equivalences.
+
+● Bash(python3 - <<'EOF'
+      p='easycrypt/XtM.ec'…)
+  ⎿  540:have h4 := Pr[mu_split (nobad V.sk1 V.c1s V.k1s V.sk2 V.c2s V.k2s)
+     ].
+  ⎿  Updated easycrypt/XtM.ec (+73 -0)
+      467    (nobad V.sk1 V.c1s V.k1s V.sk2 V.c2s V.k2s){2} => ={res}.
+      468  proof.
+      469  proc; inline *.
+      470 +seq 10 8 : (={glob A} /\ XtMK.OCCA.sk{1} = (V.sk1, V.sk2){2}  
+      471 +            /\ XtMK.OCCA.cs{1} = V.cs{2} /\ pk{1} = (V.pk1, V.
+          +pk2){2}                                                       
+      472 +            /\ (if b then k1 else k0){1} = (V.k1s.`1 +^ V.k2s.
+          +`1){2}).                                                      
+      473 ++ rnd{1}; wp; call (_: true); call (_: true); wp; call (_: tru
+          +e); call (_: true).                                           
+      474 +  by auto => />; smt(dkey_ll).                                
+      475 +case ((nobad V.sk1 V.c1s V.k1s V.sk2 V.c2s V.k2s){2}).        
+      476 ++ call (_: XtMK.OCCA.sk{1} = (V.sk1, V.sk2){2} /\ XtMK.OCCA.cs
+          +{1} = V.cs{2}                                                 
+      477 +           /\ (nobad V.sk1 V.c1s V.k1s V.sk2 V.c2s V.k2s){2});
+          + last by auto.                                                
+      478 +  proc; auto => /> &2 h1 h2; rewrite /xtm_decaps /ver /=.     
+      479 +  have -> : (if c{2}.`1 = V.c1s{2} then Some V.k1s{2} else dec
+          +aps1 V.sk1{2} c{2}.`1)                                        
+      480 +            = decaps1 V.sk1{2} c{2}.`1 by smt().              
+      481 +  have -> : (if c{2}.`2 = V.c2s{2} then Some V.k2s{2} else dec
+          +aps2 V.sk2{2} c{2}.`2)                                        
+      482 +            = decaps2 V.sk2{2} c{2}.`2 by smt().              
+      483 +  by case: (c{2}) => c1 c2 t1 t2 /=; smt().                   
+      484 +call{1} (_: true ==> true); first by apply (A_ll XtMK.OCCA); i
+          +slossless.                                                    
+      485 +call{2} (_: true ==> true); first by apply (A_ll O2); islossle
+          +ss.                                                           
+      486 +by auto.                                                      
+      487 +qed.                                                          
+      488  
+      489 +(* the two failure events are exactly the correctness experime
+          +nts *)                                                        
+      490 +equiv corr1_equiv :                                           
+      491 +  G1(K1, K2, A).main ~ KEM1.CorrectnessError(K1).main :       
+      492 +  ={glob K1} ==> (decaps1 V.sk1 V.c1s <> Some V.k1s){1} = res{
+          +2}.                                                           
+      493 +proof.                                                        
+      494 +proc.                                                         
+      495 +call{1} (_: true ==> true); first by apply (A_ll O2); islossle
+          +ss.                                                           
+      496 +wp; call{1} K2_encaps_ll; call (_: true); call{1} K2_keygen_ll
+          +; call (_: true).                                             
+      497 +by auto.                                                      
+      498 +qed.                                                          
+      499 +                                                              
+      500 +equiv corr2_equiv :                                           
+      501 +  G1(K1, K2, A).main ~ KEM2.CorrectnessError(K2).main :       
+      502 +  ={glob K2} ==> (decaps2 V.sk2 V.c2s <> Some V.k2s){1} = res{
+          +2}.                                                           
+      503 +proof.                                                        
+      504 +proc.                                                         
+      505 +call{1} (_: true ==> true); first by apply (A_ll O2); islossle
+          +ss.                                                           
+      506 +wp; call (_: true); call{1} K1_encaps_ll; call (_: true); call
+          +{1} K1_keygen_ll.                                             
+     … 38 more lines (ctrl+o to expand)
+
+  Called easycrypt 4 times (ctrl+o to expand)
+
+● Bash(python3 - <<'EOF'
+      p='easycrypt/XtM.ec'…)
+  ⎿  563:swap{1} 2 1.
+  ⎿  Updated easycrypt/XtM.ec (+23 -2)
+      521  have h2 : Pr[G1(K1, K2, A).main() @ &m :
+      522               res /\ nobad V.sk1 V.c1s V.k1s V.sk2 V.c2s V.k2s]
+      523            <= Pr[XtMK.INDCCA(XtM(K1, K2), A).main(false) @ &m :
+            res].
+      524 -+ by byequiv hop0_equiv => // /#.                             
+      524 ++ byequiv (_: ={glob A, glob K1, glob K2} /\ !b{2} ==>        
+      525 +              (nobad V.sk1 V.c1s V.k1s V.sk2 V.c2s V.k2s){1} =
+          +> ={res}) => //.                                              
+      526 +  + by symmetry; conseq hop0_equiv => /#.                     
+      527 +  by smt().                                                   
+      528  have h3 : Pr[G1(K1, K2, A).main() @ &m : !nobad V.sk1 V.c1s V.
+           k1s V.sk2 V.c2s V.k2s]
+      529            <= Pr[KEM1.CorrectnessError(K1).main() @ &m : res]
+      530               + Pr[KEM2.CorrectnessError(K2).main() @ &m : res]
+           .
+     ...
+      540              = Pr[KEM2.CorrectnessError(K2).main() @ &m : res].
+      541    + by byequiv corr2_equiv.
+      542    smt(mu_bounded).
+      540 -have h4 := Pr[mu_split (nobad V.sk1 V.c1s V.k1s V.sk2 V.c2s V.
+          -k2s)].                                                        
+      543 +have h4 : Pr[G1(K1, K2, A).main() @ &m : res \/ !nobad V.sk1 V
+          +.c1s V.k1s V.sk2 V.c2s V.k2s]                                 
+      544 +          <= Pr[G1(K1, K2, A).main() @ &m : res]              
+      545 +             + Pr[G1(K1, K2, A).main() @ &m : !nobad V.sk1 V.c
+          +1s V.k1s V.sk2 V.c2s V.k2s].                                  
+      546 ++ by rewrite Pr[mu_or]; smt(mu_bounded).                      
+      547 +have h5 : Pr[G1(K1, K2, A).main() @ &m : res]                 
+      548 +          = Pr[G1(K1, K2, A).main() @ &m : res /\ nobad V.sk1 
+          +V.c1s V.k1s V.sk2 V.c2s V.k2s]                                
+      549 +            + Pr[G1(K1, K2, A).main() @ &m : res /\ !nobad V.s
+          +k1 V.c1s V.k1s V.sk2 V.c2s V.k2s].                            
+      550 ++ by rewrite Pr[mu_split (nobad V.sk1 V.c1s V.k1s V.sk2 V.c2s 
+          +V.k2s)].                                                      
+      551 +have h6 : Pr[G1(K1, K2, A).main() @ &m : res /\ !nobad V.sk1 V
+          +.c1s V.k1s V.sk2 V.c2s V.k2s]                                 
+      552 +          <= Pr[G1(K1, K2, A).main() @ &m : !nobad V.sk1 V.c1s
+          + V.k1s V.sk2 V.c2s V.k2s].                                    
+      553 ++ by rewrite Pr[mu_sub].                                      
+      554  smt().
+      555  qed.
+      556  
+      557 +(* G1 -> G2: reduction B1 to the IND-CCA security of KEM1 *)  
+      558 +equiv hop1_real :                                             
+      559 +  G1(K1, K2, A).main ~ KEM1.INDCCA(K1, B1(K2, A)).main :      
+      560 +  ={glob A, glob K1, glob K2} /\ !b{2} ==> ={res}.            
+      561 +proof.                                                        
+      562 +proc; inline *.                                               
+      563 +swap{1} 2 1.                                                  
+      564 +                                                              
+      565  end XtMProof.
+
+● Hop 0 is saved. Moving on to hop 1, the reduction to KEM1's IND-CCA security,
+  loading the file to the start of its proof.
+
+  Called easycrypt 2 times (ctrl+o to expand)
+
+● Hop 1 (real case) is proven. Next I save it and work on the random case, which
+  needs the product-sampling conversion.
+
+● Bash(python3 - <<'EOF'
+      p='easycrypt/XtM.ec'…)
+  ⎿  585:+ by call (_: true); call (_: true); auto.
+  ⎿  Updated easycrypt/XtM.ec (+22 -0)
+      561  proof.
+      562  proc; inline *.
+      563  swap{1} 2 1.
+      564 +wp.                                                           
+      565 +call (_: ={V.pk1, V.pk2, V.sk2, V.k1s, V.k2s, V.c1s, V.c2s, V.
+          +cs}                                                           
+      566 +         /\ V.sk1{1} = KEM1.OCCA.sk{2} /\ V.c1s{2} = KEM1.OCCA
+          +.cs{2}).                                                      
+      567 ++ by proc; inline *; auto => /> /#.                           
+      568 +wp; call (_: true); call (_: true); wp; rnd{2}; call (_: true)
+          +; call (_: true).                                             
+      569 +by auto => />; smt(dprod_ll dkey_ll dmkey_ll).                
+      570 +qed.                                                          
+      571  
+      572 +equiv hop1_rand :                                             
+      573 +  G2(K1, K2, A).main ~ KEM1.INDCCA(K1, B1(K2, A)).main :      
+      574 +  ={glob A, glob K1, glob K2} /\ b{2} ==> ={res}.             
+      575 +proof.                                                        
+      576 +proc; inline *.                                               
+      577 +swap{1} 2 4.                                                  
+      578 +wp.                                                           
+      579 +call (_: ={V.pk1, V.pk2, V.sk2, V.k1s, V.k2s, V.c1s, V.c2s, V.
+          +cs}                                                           
+      580 +         /\ V.sk1{1} = KEM1.OCCA.sk{2} /\ V.c1s{2} = KEM1.OCCA
+          +.cs{2}).                                                      
+      581 ++ by proc; inline *; auto => /> /#.                           
+      582 +wp; call (_: true); call (_: true); wp.                       
+      583 +seq 2 2 : (={glob A, glob K2} /\ V.pk1{1} = pk{2} /\ V.sk1{1} 
+          += KEM1.OCCA.sk{2}                                             
+      584 +           /\ V.c1s{1} = KEM1.OCCA.cs{2} /\ b{2}).            
+      585 ++ by call (_: true); call (_: true); auto.                    
+      586 +                                                              
+      587  end XtMProof.
+  Called easycrypt 4 times (ctrl+o to expand)
+
+● Hop 1 is fully proven. Saving it along with its probability statement, then
+  tackling hop 2: the MAC reduction (perfect simulation of G2 by B4) and the
+  up-to-bad step between G2 and G3.
+
+● Bash(python3 - <<'EOF'
+      p='easycrypt/XtM.ec'…)
+  ⎿  614:swap{2} 1 6.
+  ⎿  Updated easycrypt/XtM.ec (+29 -0)
+      583  seq 2 2 : (={glob A, glob K2} /\ V.pk1{1} = pk{2} /\ V.sk1{1} 
+           = KEM1.OCCA.sk{2}
+      584             /\ V.c1s{1} = KEM1.OCCA.cs{2} /\ b{2}).
+      585  + by call (_: true); call (_: true); auto.
+      586 +conseq (_: _ ==> (ks1, km1){1} = k1{2}); first by move=> /> *;
+          + smt().                                                       
+      587 +outline {1} [1 .. 2] ~ PS.S.sample2.                          
+      588 +rewrite equiv[{1} 1 -PS.sample_sample2].                      
+      589 +by inline *; auto => /> &1 &2 *; smt().                       
+      590 +qed.                                                          
+      591  
+      592 +(* equations (hop2_real), (hop2_random) and (hop2) of the pape
+          +r *)                                                          
+      593 +lemma hop1 &m :                                               
+      594 +  `| Pr[G1(K1, K2, A).main() @ &m : res] - Pr[G2(K1, K2, A).ma
+          +in() @ &m : res] |                                            
+      595 +  = `| Pr[KEM1.INDCCA(K1, B1(K2, A)).main(false) @ &m : res]  
+      596 +       - Pr[KEM1.INDCCA(K1, B1(K2, A)).main(true) @ &m : res] 
+          +|.                                                            
+      597 +proof.                                                        
+      598 +have -> : Pr[G1(K1, K2, A).main() @ &m : res]                 
+      599 +          = Pr[KEM1.INDCCA(K1, B1(K2, A)).main(false) @ &m : r
+          +es].                                                          
+      600 ++ by byequiv hop1_real.                                       
+      601 +have -> : Pr[G2(K1, K2, A).main() @ &m : res]                 
+      602 +          = Pr[KEM1.INDCCA(K1, B1(K2, A)).main(true) @ &m : re
+          +s].                                                           
+      603 ++ by byequiv hop1_rand.                                       
+      604 +done.                                                         
+      605 +qed.                                                          
+      606 +                                                              
+      607 +(* G2 -> G3: B4 simulates G2 perfectly, and whenever the oracl
+          +e of G2 sets                                                  
+      608 +   `forged', B4 has made a successful verification query on a 
+          +fresh pair *)                                                 
+      609 +equiv hop2_sim :                                              
+      610 +  G2(K1, K2, A).main ~ OTSUFCMAM(B4(K1, K2, A)).main :        
+      611 +  ={glob A, glob K1, glob K2} ==> V.forged{1} => res{2}.      
+      612 +proof.                                                        
+      613 +proc; inline *.                                               
+      614 +swap{2} 1 6.                                                  
+      615 +                                                              
+      616  end XtMProof.
+
+  Called easycrypt 4 times (ctrl+o to expand)
+
+● The MAC simulation lemma is done. Next I'll reorder G2/G3 so the random secret
+  sampling sits next to the adversary call, update the two existing proofs
+  accordingly, then add the up-to-bad and one-time-pad hops in one batch. 
+  · summary
+
+● Bash(python3 - <<'EOF'
+      p='easycrypt/XtM.ec'…)
+  ⎿  691:swap{1} [5..6] 6; swap{2} [5..6] 6.
+  ⎿  Updated easycrypt/XtM.ec (+82 -5)
+      312      (V.pk1, V.sk1) <@ K1.keygen();
+      313      (V.pk2, V.sk2) <@ K2.keygen();
+      314      (V.k1s, V.c1s) <@ K1.encaps(V.pk1);
+      315 -    ks1 <$ dkey;                                              
+      315      km1 <$ dmkey;
+      316 +    ks1 <$ dkey;                                              
+      317      V.k1s <- (ks1, km1);
+      318      (V.k2s, V.c2s) <@ K2.encaps(V.pk2);
+      319 -    t1s <- mac V.k1s.`2 (encode V.c1s V.c2s);                 
+      319 +    t1s <- mac km1 (encode V.c1s V.c2s);                      
+      320      t2s <- mac V.k2s.`2 (encode V.c1s V.c2s);
+      321      V.cs <- (V.c1s, V.c2s, t1s, t2s);
+      322      V.forged <- false;
+     ...
+      332      (V.pk1, V.sk1) <@ K1.keygen();
+      333      (V.pk2, V.sk2) <@ K2.keygen();
+      334      (V.k1s, V.c1s) <@ K1.encaps(V.pk1);
+      335 -    ks1 <$ dkey;                                              
+      335      km1 <$ dmkey;
+      336 +    ks1 <$ dkey;                                              
+      337      V.k1s <- (ks1, km1);
+      338      (V.k2s, V.c2s) <@ K2.encaps(V.pk2);
+      339 -    t1s <- mac V.k1s.`2 (encode V.c1s V.c2s);                 
+      339 +    t1s <- mac km1 (encode V.c1s V.c2s);                      
+      340      t2s <- mac V.k2s.`2 (encode V.c1s V.c2s);
+      341      V.cs <- (V.c1s, V.c2s, t1s, t2s);
+      342      V.forged <- false;
+     ...
+      584             /\ V.c1s{1} = KEM1.OCCA.cs{2} /\ b{2}).
+      585  + by call (_: true); call (_: true); auto.
+      586  conseq (_: _ ==> (ks1, km1){1} = k1{2}); first by move=> /> *;
+            smt().
+      587 +swap{1} 1 1.                                                  
+      588  outline {1} [1 .. 2] ~ PS.S.sample2.
+      589  rewrite equiv[{1} 1 -PS.sample_sample2].
+      590  by inline *; auto => /> &1 &2 *; smt().
+     ...
+      612    ={glob A, glob K1, glob K2} ==> V.forged{1} => res{2}.
+      613  proof.
+      614  proc; inline *.
+      614 -swap{2} 1 6.                                                  
+      615 +swap{2} 1 6; swap{2} 7 -2.                                    
+      616 +call (_: ={V.pk1, V.pk2, V.sk1, V.sk2, V.k2s, V.c1s, V.c2s, V.
+          +cs}                                                           
+      617 +         /\ V.k1s{1}.`1 = V.k1s{2}.`1 /\ V.k1s{1}.`2 = OVer.k{
+          +2}                                                            
+     … 76 more lines (ctrl+o to expand)
+
+  Called easycrypt 2 times (ctrl+o to expand)
+
+● Bash(python3 - <<'EOF'
+      p='easycrypt/XtM.ec'…)
+  ⎿  done
+  ⎿  Updated easycrypt/XtM.ec (+1 -1)
+      637  + by move=> &2 _; proc; auto.
+      638  + by move=> &1; proc; auto.
+      639  wp; call (_: true); wp; rnd; rnd; call (_: true); call (_: tru
+           e); call (_: true).
+      640 -by auto.                                                      
+      640 +by auto => /> /#.                                             
+      641  qed.
+      642  
+      643  equiv hop23_b :
+
+  Called easycrypt 3 times (ctrl+o to expand)
+
+● Finished the one-time-pad hop. Now writing the trivial G7 equivalence, the
+  RandK wrapper losslessness, the section close, and the final Lemma 1 chain
+  assembly. · summary
+
+● Bash(python3 - <<'EOF'
+      p='easycrypt/XtM.ec'…)
+  ⎿  754:have RA_ll := RandK_ll A A_ll.
+  ⎿  Updated easycrypt/XtM.ec (+79 -1)
+      356    }
+      357  }.
+      358  
+      359 +lemma RandK_ll (A <: XtMK.Adversary) :                        
+      360 +  (forall (O <: XtMK.CCA_Oracle{-A}), islossless O.dec => islo
+          +ssless A(O).guess) =>                                         
+      361 +  forall (O <: XtMK.CCA_Oracle{-A}), islossless O.dec => islos
+          +sless RandK(A, O).guess.                                      
+      362 +proof.                                                        
+      363 +move=> A_ll O O_ll; proc.                                     
+      364 +call (A_ll O O_ll); rnd; skip; smt(dkey_ll).                  
+      365 +qed.                                                          
+      366 +                                                              
+      367  (* -----------------------------------------------------------
+           ------------- *)
+      368  (* Reductions                                                 
+                          *)
+      369  
+     ...
+      696    ={glob A, glob K1, glob K2} ==> ={res}.
+      697  proof.
+      698  proc; inline *.
+      691 -swap{1} [5..6] 6; swap{2} [5..6] 6.                           
+      699 +swap{1} [5..6] 5; swap{2} [5..6] 5.                           
+      700 +wp.                                                           
+      701 +call (_: ={V.pk1, V.pk2, V.sk1, V.sk2, V.k2s, V.c1s, V.c2s, V.
+          +cs, V.forged}                                                 
+      702 +         /\ V.k1s{1}.`2 = V.k1s{2}.`2).                       
+      703 ++ by proc; auto => /> /#.                                     
+      704 +wp; rnd (fun x => x +^ V.k2s{2}.`1); wp; rnd{2}.              
+      705 +wp; call (_: true); wp; rnd; call (_: true); call (_: true); c
+          +all (_: true).                                                
+      706 +by auto => />; smt(dkey_ll dkey_funi dkey_fu xorKK).          
+      707 +qed.                                                          
+      708  
+      709 +(* G7 is the random IND-CCA experiment: the game with k* real 
+          +against RandK(A) *)                                           
+      710 +equiv rand_equiv :                                            
+      711 +  XtMK.INDCCA(XtM(K1, K2), A).main ~ XtMK.INDCCA(XtM(K1, K2), 
+          +RandK(A)).main :                                              
+      712 +  ={glob A, glob K1, glob K2} /\ b{1} /\ !b{2} ==> ={res}.    
+      713 +proof.                                                        
+      714 +proc; inline *.                                               
+      715 +wp; call (_: ={XtMK.OCCA.sk, XtMK.OCCA.cs}); first by proc; au
+          +to.                                                           
+      716 +wp; rnd; wp; rnd{2}.                                          
+      717 +wp; call (_: true); call (_: true); wp; call (_: true); call (
+          +_: true).                                                     
+      718 +by auto => />; smt(dkey_ll).                                  
+      719 +qed.                                                          
+      720 +                                                              
+     … 51 more lines (ctrl+o to expand)
+
+  Called easycrypt 3 times (ctrl+o to expand)
+
+● Lemma 1 is fully proven. Saving the proof, then verifying the whole file
+  compiles from scratch while I plan Lemma 2 (symmetry) and the final theorem.
+
+● Bash(python3 - <<'EOF'
+      p='easycrypt/XtM.ec'…)
+  ⎿  real       0m3.454s
+     user       0m2.560s
+     sys        0m0.145s
+  ⎿  Updated easycrypt/XtM.ec (+6 -6)
+      754  have RA_ll := RandK_ll A A_ll.
+      755  have h0  := hop0 K1 K2 A K1_keygen_ll K1_encaps_ll K2_keygen_l
+           l K2_encaps_ll A_ll &m.
+      756  have h0' := hop0 K1 K2 (RandK(A)) K1_keygen_ll K1_encaps_ll K2
+           _keygen_ll K2_encaps_ll RA_ll &m.
+      757 -have h1  := hop1 K1 K2 A &m.                                  
+      758 -have h1' := hop1 K1 K2 (RandK(A)) &m.                         
+      759 -have h2  := hop2 K1 K2 A A_ll &m.                             
+      760 -have h2' := hop2 K1 K2 (RandK(A)) RA_ll &m.                   
+      757 +have h1  := hop1 K1 K2 A K1_keygen_ll K1_encaps_ll K2_keygen_l
+          +l K2_encaps_ll A_ll &m.                                       
+      758 +have h1' := hop1 K1 K2 (RandK(A)) K1_keygen_ll K1_encaps_ll K2
+          +_keygen_ll K2_encaps_ll RA_ll &m.                             
+      759 +have h2  := hop2 K1 K2 A K1_keygen_ll K1_encaps_ll K2_keygen_l
+          +l K2_encaps_ll A_ll &m.                                       
+      760 +have h2' := hop2 K1 K2 (RandK(A)) K1_keygen_ll K1_encaps_ll K2
+          +_keygen_ll K2_encaps_ll RA_ll &m.                             
+      761  have h3 : Pr[G3(K1, K2, A).main() @ &m : res] = Pr[G3(K1, K2, 
+           RandK(A)).main() @ &m : res].
+      762 -+ by byequiv (otp_equiv K1 K2 A).                             
+      762 ++ by byequiv (otp_equiv K1 K2 A K1_keygen_ll K1_encaps_ll K2_k
+          +eygen_ll K2_encaps_ll A_ll).                                  
+      763  have h7 : Pr[XtMK.INDCCA(XtM(K1, K2), A).main(true) @ &m : res
+           ]
+      764            = Pr[XtMK.INDCCA(XtM(K1, K2), RandK(A)).main(false) 
+           @ &m : res].
+      765 -+ by byequiv (rand_equiv K1 K2 A).                            
+      765 ++ by byequiv (rand_equiv K1 K2 A K1_keygen_ll K1_encaps_ll K2_
+          +keygen_ll K2_encaps_ll A_ll).                                 
+      766  smt(maxr_ub).
+      767  qed.
+      768  
+  ⎿  Updated easycrypt/XtM.eco (+1 -1)
+      1  {
+      2    "version": 4,
+      3    "echash": "r2026.09-68-g26b6596",
+      4 -  "root": { "kind": "ec", "digest": "4601a156edeb8e77c7a28eeaf84
+        -fd163" },                                                       
+      4 +  "root": { "kind": "ec", "digest": "b7ba5267dd3866f1508c006fd54
+        +a7cae" },                                                       
+      5    "trace": null,
+      6    "depends": {
+      7      "AlgTactic": {
+
+● The file compiles cleanly from scratch. Now I'll add the top-level
+  instantiation: two clones of the proof theory (one with mirrored KEMs), the
+  Swap adversary wrapper for Lemma 2 by symmetry, and Theorem 1 combining both
+  lemmas. · summary
+
+● Bash(cat >> easycrypt/XtM.ec <<'EOF'…)
+  ⎿  [critical] [easycrypt/XtM.ec:804] the symbol PS already exists
+     … +3 lines (ctrl+o to expand)
+  ⎿  Updated easycrypt/XtM.ec (+174 -0)
+      769  end section LEMMA1.
+      770  
+      771  end XtMProof.
+      772 +                                                              
+      773 +(* -----------------------------------------------------------
+          +------------- *)                                              
+      774 +(* Instantiation with KEM1 and KEM2, Lemma 2 by symmetry, and 
+          +Theorem 1      *)                                             
+      775 +                                                              
+      776 +type pkey1, skey1, ctxt1.                                     
+      777 +type pkey2, skey2, ctxt2.                                     
+      778 +                                                              
+      779 +op decaps1 : skey1 -> ctxt1 -> (key * mkey) option.           
+      780 +op decaps2 : skey2 -> ctxt2 -> (key * mkey) option.           
+      781 +                                                              
+      782 +op encode : ctxt1 -> ctxt2 -> msg.                            
+      783 +axiom encode_inj (c1 c1' : ctxt1) (c2 c2' : ctxt2) :          
+      784 +  encode c1 c2 = encode c1' c2' => c1 = c1' /\ c2 = c2'.      
+      785 +                                                              
+      786 +(* XtM[KEM1, KEM2, MAC] and Lemma 1 *)                        
+      787 +clone XtMProof as P with                                      
+      788 +  type pkey1  <- pkey1,  type skey1 <- skey1, type ctxt1 <- ct
+          +xt1,                                                          
+      789 +  type pkey2  <- pkey2,  type skey2 <- skey2, type ctxt2 <- ct
+          +xt2,                                                          
+      790 +  op   decaps1 <- decaps1,                                    
+      791 +  op   decaps2 <- decaps2,                                    
+      792 +  op   encode  <- encode                                      
+      793 +  proof encode_inj by exact encode_inj.                       
+      794 +                                                              
+      795 +(* the mirror image XtM[KEM2, KEM1, MAC], authenticating the s
+          +ame message                                                   
+      796 +   c1 || c2, and Lemma 1 for it, i.e. the security proof relyi
+          +ng on KEM2 *)                                                 
+      797 +clone XtMProof as PS with                                     
+      798 +  type pkey1  <- pkey2,  type skey1 <- skey2, type ctxt1 <- ct
+          +xt2,                                                          
+      799 +  type pkey2  <- pkey1,  type skey2 <- skey1, type ctxt2 <- ct
+          +xt1,                                                          
+      800 +  op   decaps1 <- decaps2,                                    
+      801 +  op   decaps2 <- decaps1,                                    
+      802 +  op   encode  <- (fun (c2 : ctxt2) (c1 : ctxt1) => encode c1 
+          +c2)                                                           
+      803 +  proof encode_inj by smt(encode_inj).                        
+      804 +                                                              
+      805 +(* An adversary against XtM[KEM1, KEM2, MAC] is one against th
+          +e mirror image:                                               
+      806 +   swap the components of the public key and of every cipherte
+          +xt. *)                                                        
+      807 +module SwapO (O : PS.XtMK.CCA_Oracle) : P.XtMK.CCA_Oracle = { 
+      808 +  proc dec(c : P.xctxt) : key option = {                      
+     … 137 more lines (ctrl+o to expand)
+
+● Bash(python3 - <<'EOF'
+      import re…)
+  ⎿  [critical] [easycrypt/XtM.ec: line 864 (32-34)] nothing to introduce
+     … +3 lines (ctrl+o to expand)
+  ⎿  Updated easycrypt/XtM.ec (+41 -41)
+      794  
+      795  (* the mirror image XtM[KEM2, KEM1, MAC], authenticating the s
+           ame message
+      796     c1 || c2, and Lemma 1 for it, i.e. the security proof relyi
+           ng on KEM2 *)
+      797 -clone XtMProof as PS with                                     
+      797 +clone XtMProof as PM with                                     
+      798    type pkey1  <- pkey2,  type skey1 <- skey2, type ctxt1 <- ct
+           xt2,
+      799    type pkey2  <- pkey1,  type skey2 <- skey1, type ctxt2 <- ct
+           xt1,
+      800    op   decaps1 <- decaps2,
+     ...
+      804  
+      805  (* An adversary against XtM[KEM1, KEM2, MAC] is one against th
+           e mirror image:
+      806     swap the components of the public key and of every cipherte
+           xt. *)
+      807 -module SwapO (O : PS.XtMK.CCA_Oracle) : P.XtMK.CCA_Oracle = { 
+      807 +module SwapO (O : PM.XtMK.CCA_Oracle) : P.XtMK.CCA_Oracle = { 
+      808    proc dec(c : P.xctxt) : key option = {
+      809      var r;
+      810      r <@ O.dec((c.`2, c.`1, c.`4, c.`3));
+     ...
+      812    }
+      813  }.
+      814  
+      815 -module Swap (A : P.XtMK.Adversary) (O : PS.XtMK.CCA_Oracle) = 
+          -{                                                             
+      816 -  proc guess(pk : PS.xpkey, c : PS.xctxt, k : key) : bool = { 
+      815 +module Swap (A : P.XtMK.Adversary) (O : PM.XtMK.CCA_Oracle) = 
+          +{                                                             
+      816 +  proc guess(pk : PM.xpkey, c : PM.xctxt, k : key) : bool = { 
+      817      var b;
+      818      b <@ A(SwapO(O)).guess((pk.`2, pk.`1), (c.`2, c.`1, c.`4, 
+           c.`3), k);
+      819      return b;
+     ...
+      822  
+      823  lemma Swap_ll (A <: P.XtMK.Adversary) :
+      824    (forall (O <: P.XtMK.CCA_Oracle{-A}), islossless O.dec => is
+           lossless A(O).guess) =>
+      825 -  forall (O <: PS.XtMK.CCA_Oracle{-Swap(A)}),                 
+      825 +  forall (O <: PM.XtMK.CCA_Oracle{-Swap(A)}),                 
+      826      islossless O.dec => islossless Swap(A, O).guess.
+      827  proof.
+      828  move=> A_ll O O_ll; proc.
+     ...
+      832  
+      833  section THEOREM.
+      834  
+      835 -declare module K1 <: P.KEM1.Scheme{-P.V, -PS.V, -P.KEM1.OCCA, 
+          --P.KEM2.OCCA,                                                 
+      836 -                                   -PS.KEM1.OCCA, -PS.KEM2.OCC
+          -A,                                                            
+      837 -                                   -P.XtMK.OCCA, -PS.XtMK.OCCA
+          -, -OVer}.                                                     
+     … 122 more lines (ctrl+o to expand)
+
+  Called easycrypt 4 times, ran 1 shell command (ctrl+o to expand)
+
+● Bash(python3 - <<'EOF'
+      p='easycrypt/XtM.ec'…)
+  ⎿    equiv[ PM.XtMK.INDCCA(PM.XtM(K2, K1), Swap(A)).main  ~
+               P.XtMK.INDCCA(P.XtM(K1, K2), A).main :
+               arg{1} = arg{2} /\
+     … +9 lines (ctrl+o to expand)
+  ⎿  Updated easycrypt/XtM.ec (+2 -2)
+      861  call (_: P.XtMK.OCCA.sk{1} = (PM.XtMK.OCCA.sk{2}.`2, PM.XtMK.O
+           CCA.sk{2}.`1)
+      862           /\ P.XtMK.OCCA.cs{1} = (PM.XtMK.OCCA.cs{2}.`2, PM.XtM
+           K.OCCA.cs{2}.`1,
+      863                                   PM.XtMK.OCCA.cs{2}.`4, PM.XtM
+           K.OCCA.cs{2}.`3)).
+      864 -+ proc; inline *; auto => /> &1 &2.                           
+      864 ++ proc; inline *; auto => /> &2.                              
+      865    rewrite /P.xtm_decaps /PM.xtm_decaps /P.ver /PM.ver /=.
+      866 -  by case: (c{1}) => c1 c2 t1 t2 /=; case: (PM.XtMK.OCCA.cs{2}
+          -) => ? ? ? ? /=; smt(xorC).                                   
+      866 +  by case: (c{2}) => c1 c2 t1 t2 /=; case: (PM.XtMK.OCCA.cs{2}
+          +) => a1 a2 a3 a4 /=; smt(xorC).                               
+      867  wp; rnd; wp; call (_: true); call (_: true); wp; call (_: true
+           ); call (_: true).
+      868  by auto => />; smt(xorC).
+      869  qed.
+
+● Bash(python3 - <<'EOF'
+      p='easycrypt/XtM.ec'…)
+  ⎿  [critical] [easycrypt/XtM.ec: line 916 (10-16)] nothing to rewrite
+     … +3 lines (ctrl+o to expand)
+  ⎿  Updated easycrypt/XtM.ec (+5 -4)
+      904  proof.
+      905  have SA_ll := Swap_ll A A_ll.
+      906  have := PM.lemma1 K2 K1 (Swap(A)) K2_keygen_ll K2_encaps_ll K1
+           _keygen_ll K1_encaps_ll SA_ll &m.
+      907 -have -> : Pr[PM.XtMK.INDCCA(PM.XtM(K2, K1), Swap(A)).main(fals
+          -e) @ &m : res]                                                
+      908 -          = Pr[P.XtMK.INDCCA(P.XtM(K1, K2), A).main(false) @ &
+          -m : res].                                                     
+      907 +have e0 : Pr[P.XtMK.INDCCA(P.XtM(K1, K2), A).main(false) @ &m 
+          +: res]                                                        
+      908 +          = Pr[PM.XtMK.INDCCA(PM.XtM(K2, K1), Swap(A)).main(fa
+          +lse) @ &m : res].                                             
+      909  + by byequiv swap_equiv.
+      910 -have -> : Pr[PM.XtMK.INDCCA(PM.XtM(K2, K1), Swap(A)).main(true
+          -) @ &m : res]                                                 
+      911 -          = Pr[P.XtMK.INDCCA(P.XtM(K1, K2), A).main(true) @ &m
+          - : res].                                                      
+      910 +have e1 : Pr[P.XtMK.INDCCA(P.XtM(K1, K2), A).main(true) @ &m :
+          + res]                                                         
+      911 +          = Pr[PM.XtMK.INDCCA(PM.XtM(K2, K1), Swap(A)).main(tr
+          +ue) @ &m : res].                                              
+      912  + by byequiv swap_equiv.
+      913 +rewrite -e0 -e1.                                              
+      914  rewrite corr1_swap corr2_swap.
+      915  rewrite (indcca2_swap (PM.B1(K1, Swap(A)))) (indcca2_swap (PM.
+           B1(K1, PM.RandK(Swap(A))))).
+      916  by rewrite addrC.
+
+  Called easycrypt 3 times (ctrl+o to expand)
+
+● Bash(python3 - <<'EOF'
+      p='easycrypt/XtM.ec'…)
+  ⎿  real       0m3.894s
+     user       0m2.848s
+     sys        0m0.143s
+     exit=0
+  ⎿  Updated easycrypt/XtM.ec (+4 -2)
+      912  + by byequiv swap_equiv.
+      913  rewrite -e0 -e1.
+      914  rewrite corr1_swap corr2_swap.
+      915 -rewrite (indcca2_swap (PM.B1(K1, Swap(A)))) (indcca2_swap (PM.
+          -B1(K1, PM.RandK(Swap(A))))).                                  
+      916 -by rewrite addrC.                                             
+      915 +rewrite (indcca2_swap (PM.B1(K1, Swap(A))) false) (indcca2_swa
+          +p (PM.B1(K1, Swap(A))) true).                                 
+      916 +rewrite (indcca2_swap (PM.B1(K1, PM.RandK(Swap(A)))) false).  
+      917 +rewrite (indcca2_swap (PM.B1(K1, PM.RandK(Swap(A)))) true).   
+      918 +by rewrite (RField.addrC Pr[P.KEM2.CorrectnessError(K2).main()
+          + @ &m : res]).                                                
+      919  qed.
+      920  
+      921  (* Theorem 1 of the paper: B1 and B2 are the better of the two
+            reductions
+  ⎿  Updated easycrypt/XtM.eco (+1 -1)
+      1  {
+      2    "version": 4,
+      3    "echash": "r2026.09-68-g26b6596",
+      4 -  "root": { "kind": "ec", "digest": "b7ba5267dd3866f1508c006fd54
+        -a7cae" },                                                       
+      4 +  "root": { "kind": "ec", "digest": "fd6bf23502caa1d282cd28f7d1d
+        +bb84a" },                                                       
+      5    "trace": null,
+      6    "depends": {
+      7      "AlgTactic": {
+
+● The project compiles cleanly from scratch with no errors, including Theorem 1.
+  I'll now do a final check for admitted goals, review build artifacts, and
+  look over the final file. · summary
+
+  Listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+● Everything checks out. Now I'll note the deviation from the paper's G1 in the
+  file header, add a README for the EasyCrypt directory, gitignore the cache
+  files, then run one final full compile. · summary
+
+● Bash(python3 - <<'EOF'
+      p='easycrypt/XtM.ec'…)
+  ⎿  [critical] [easycrypt/XtM.ec: line 21 (43-44)] parse error
+
+     exit=1
+     … +3 lines (ctrl+o to expand)
+  ⎿  Updated easycrypt/XtM.ec (+9 -0)
+      16     * The ciphertext c1 || c2 || t1 || t2 is a 4-tuple, which ma
+          kes the
+      17       parsing on line `parse' of the combiner unambiguous, and t
+          he MAC
+      18       message c1 || c2 is `encode c1 c2' for an injective `encod
+          e'.
+      19 +                                                               
+      20 +   One deviation from Listing 4.  There, G1 rejects a query wit
+         +h                                                              
+      21 +   c_i = c_i* whenever Decaps(sk_i, c_i*) <> k_i*.  The reducti
+         +on B1' of                                                      
+      22 +   the paper cannot simulate that check for i = 1 (it knows nei
+         +ther sk_1                                                      
+      23 +   nor whether k_1* is the encapsulated key), so here G1 instea
+         +d uses                                                         
+      24 +   k_i* itself as the decapsulation of c_i*.  G0 and G1 still d
+         +iffer only                                                     
+      25 +   when one of the two challenge encapsulations fails to decaps
+         +ulate, so                                                      
+      26 +   the bound delta_1 + delta_2 of equation (hop1) is unchanged,
+         + and all                                                       
+      27 +   later hops go through as in the paper.                      
+      28     ------------------------------------------------------------
+          ------------ *)
+      29  require import AllCore Distr DProd Real StdOrder.
+      30  (*---*) import RealOrder.
+  ⎿  Created easycrypt/README.md (+78 -0)
+       1 +# EasyCrypt proof of Theorem 1                                 
+       2 +                                                               
+       3 +`XtM.ec` formalises Theorem 1 of `paper/main.tex` (hybrid IND-C
+         +CA security                                                    
+       4 +of the XOR-then-MAC combiner `XtM[KEM1, KEM2, MAC]`), following
+         + the game                                                      
+       5 +sequence G0 .. G7 of Lemma 1 and deriving Lemma 2 from Lemma 1 
+         +by the                                                         
+       6 +symmetry of the construction.                                  
+       7 +                                                               
+       8 +Check it with                                                  
+       9 +                                                               
+      10 +```                                                            
+      11 +easycrypt compile easycrypt/XtM.ec                             
+      12 +```                                                            
+      13 +                                                               
+      14 +(tested with EasyCrypt `r2026.09-68-g26b6596`, provers Alt-Ergo
+         + 2.6.0,                                                        
+      15 +CVC5 1.0.8, Z3 4.12.6; takes a few seconds).  There are no `adm
+         +it`s.                                                          
+      16 +                                                               
+      17 +## Layout                                                      
+      18 +                                                               
+      19 +| Part | Content |                                             
+      20 +|------|---------|                                             
+      21 +| key material | `key` (the secret part k^s, an XOR group), `mk
+         +ey` (MAC key), uniform distributions `dkey`, `dmkey` |         
+      22 +| canonical MAC | `mac`, the Verify oracle `OVer`, experiment `
+         +OTSUFCMAM` (Listing 2) |                                       
+      23 +| `KEM` (abstract theory) | `Scheme`, `CorrectnessError` (Pr = 
+         +delta), `OCCA`, `INDCCA` with provided bit (Listing 1) |       
+      24 +| `XtMProof` (abstract theory) | the combiner `XtM` (Listing 3)
+         +, games `G1`, `G2`, `G3`, wrapper `RandK`, reductions `B1`, `B4
+         +`, the hops and `lemma1` |                                     
+      25 +| instantiation | clones `P` (XtM[KEM1, KEM2]) and `PM` (the mi
+         +rror XtM[KEM2, KEM1]), wrapper `Swap`, `lemma2`, `theorem1` |  
+      26 +                                                               
+      27 +## Statement                                                   
+      28 +                                                               
+      29 +`theorem1` says: for any `K1`, `K2` (with lossless key generati
+         +on and                                                         
+      30 +encapsulation) and any lossless adversary `A`,                 
+      31 +                                                               
+      32 +```                                                            
+      33 +|Pr[INDCCA(XtM(K1,K2), A).main(false)] - Pr[INDCCA(XtM(K1,K2), 
+         +A).main(true)]|                                                
+      34 +  <= 2 * ( delta_1 + delta_2                                   
+      35 +         + min { max {Adv_KEM1(B1'), Adv_KEM1(B1'')},          
+      36 +                 max {Adv_KEM2(B2'), Adv_KEM2(B2'')} }         
+      37 +         + max { Adv_MAC(B4'), Adv_MAC(B4''), Adv_MAC(B5'), Adv
+         +_MAC(B5'') } )                                                 
+      38 +```                                                            
+      39 +                                                               
+      40 +where `delta_i = Pr[CorrectnessError(Ki).main()]`, and the redu
+         +ctions are                                                     
+     … 38 more lines (ctrl+o to expand)
+  ⎿  Updated .gitignore (+3 -0)
+      326  # option is specified. Footnotes are the stored in a file with
+            suffix Notes.bib.
+      327  # Uncomment the next line to have this generated file ignored.
+      328  #*Notes.bib
+      329 +                                                              
+      330 +## EasyCrypt                                                  
+      331 +*.eco                                                         
+
+● Bash(python3 - <<'EOF'
+      p='easycrypt/XtM.ec'…)
+  ⎿  exit=0
+  ⎿  Updated easycrypt/XtM.ec (+3 -3)
+      18       message c1 || c2 is `encode c1 c2' for an injective `encod
+          e'.
+      19  
+      20     One deviation from Listing 4.  There, G1 rejects a query wit
+          h
+      21 -   c_i = c_i* whenever Decaps(sk_i, c_i*) <> k_i*.  The reducti
+         -on B1' of                                                      
+      21 +   c_i = c*_i whenever Decaps(sk_i, c*_i) <> k*_i.  The reducti
+         +on B1' of                                                      
+      22     the paper cannot simulate that check for i = 1 (it knows nei
+          ther sk_1
+      23 -   nor whether k_1* is the encapsulated key), so here G1 instea
+         -d uses                                                         
+      24 -   k_i* itself as the decapsulation of c_i*.  G0 and G1 still d
+         -iffer only                                                     
+      23 +   nor whether k*_1 is the encapsulated key), so here G1 instea
+         +d uses                                                         
+      24 +   k*_i itself as the decapsulation of c*_i.  G0 and G1 still d
+         +iffer only                                                     
+      25     when one of the two challenge encapsulations fails to decaps
+          ulate, so
+      26     the bound delta_1 + delta_2 of equation (hop1) is unchanged,
+           and all
+      27     later hops go through as in the paper.
+● The formalization is complete and fully machine-checked: easycrypt/XtM.ec
+  (about 950 lines, no admit) proves Theorem 1, and easycrypt compile 
+  easycrypt/XtM.ec passes in a few seconds. Nothing is committed yet.
+
+  What the file contains
+
+  - Definitions matching Listings 1 to 3: a KEM theory with the INDCCA_b
+    experiment and a correctness-error game, the canonical MAC with the
+    OT-SUF-CMA-M experiment, and the XtM combiner.
+  - Lemma 1 as the game hops G0..G7 of Listing 4, with explicit reduction
+    modules B1 (to KEM1) and B4 (to the MAC). The games with uniform k* are the
+    real-k* games run against a wrapper RandK(A) that discards the key, so the
+    paper's B1'' and B4'' are literally B1(RandK(A)) and B4(RandK(A)).
+  - Lemma 2 by the symmetry argument the paper gestures at: the proof theory is
+    cloned with the KEMs mirrored, and a Swap wrapper turns an adversary against
+    XtM[KEM1, KEM2] into one against the mirror image.
+  - theorem1, in the paper's shape. The paper's argmax over two reductions
+    becomes the maximum of their advantages, so the bound reads 2(δ1 + δ2 + 
+    min{max{Adv1(B1'), Adv1(B1'')}, max{Adv2(B2'), Adv2(B2'')}} + max over the 
+    four MAC reductions).
+
+  One issue in the paper's proof. G1 as written in Listing 4 rejects a query
+  with c1 = c1* when Decaps(sk1, c1*) differs from k1*. The reduction B1' cannot
+  perform that check, since it knows neither sk1 nor whether k1* is the real
+  key, so the claimed perfect simulation in equations (hop2_real) and
+  (hop2_random) does not hold for that G1. The formal G1 instead uses k_i*
+  directly as the decapsulation of c_i*. G0 and G1 still differ only when a
+  challenge encapsulation fails to decapsulate, so the δ1 + δ2 bound and all
+  later hops are unchanged. You may want to adjust Listing 4 accordingly. A
+  smaller nit: the correctness definition states the inequality as Pr[Decaps ≠ 
+  k] ≥ 1 − δ, which should be ≤ δ.
+
+  Modelling choices (documented in the file header and easycrypt/README.md):
+  decapsulation is a deterministic operator, KEM keys are pairs of a secret part
+  and a MAC key, the MAC message c1 || c2 is an injective encoding, and the
+  hypotheses are losslessness of the KEMs' key generation and encapsulation and
+  of the adversary. Running times and the number of verification queries made by
+  the MAC adversary are not formalized.
+
+  I also added *.eco to .gitignore for EasyCrypt's cache files.
+
+✻ Churned for 32m 54s · done 6:39 PM
+
+※ recap: Formalizing Theorem 1 of the XtM paper in EasyCrypt: easycrypt/XtM.ec is complete and compiles with no admits, covering Lemma 1, Lemma 2 by symmetry, and the theorem. Next, review the G1 deviation noted in the README and commit if you agree. (disable recaps in /config)
+  ⎿  Referenced file easycrypt/XtM.ec
+  ⎿  Referenced file paper/main.tex
+
+● Compacted while idle, before the prompt cache expired
+================================================================
+The built-in /export stops at the first context compaction (2026-10-08 17:34:39).
+What follows was appended by: llm/export_full.sh -brief -since 2026-10-08T17:34:39
+
+----------------------------------------------------------------
+[2026-10-08 19:20:29] USER
+----------------------------------------------------------------
+<local-command-caveat>The command below was run directly in Claude Code, not sent to you as a request, and its output goes straight to the user. It's recorded here as context for later messages.</local-command-caveat>
+
+----------------------------------------------------------------
+[2026-10-08 19:20:29] USER
+----------------------------------------------------------------
+<command-name>/export</command-name>
+            <command-message>export</command-message>
+            <command-args>llm/conversation.txt</command-args>
+
+----------------------------------------------------------------
+[2026-10-08 19:20:29] USER
+----------------------------------------------------------------
+<local-command-stdout>Conversation exported to: /root/xtm_proof/llm/conversation.txt</local-command-stdout>
+
+----------------------------------------------------------------
+[2026-10-08 19:27:07] USER
+----------------------------------------------------------------
+please commit (list yourself as the author)
+
+[2026-10-08 19:27:13] ASSISTANT
+I'll check what's in the working tree, then commit with myself as the author.
+
+[2026-10-08 19:27:14] Bash(git status --short && ls -la llm easycrypt && git diff --stat)
+  ⎿   M .gitignore
+     ?? CLAUDE.md
+     ?? easycrypt/
+       ... (16 more lines)
+
+[2026-10-08 19:27:24] Bash(git add .gitignore CLAUDE.md easycrypt llm && git -c user.name="Claude Fable 5.1" -c user.email="nor…)
+  ⎿  254df19ea5caccde348ec73cfa73f719e8fe4718
+     Claude Fable 5.1 <noreply@anthropic.com>
+     Formalize Theorem 1 (hybrid IND-CCA security of XtM) in EasyCrypt
+
+[2026-10-08 19:27:42] ASSISTANT
+Committed as `254df19` on `main`, authored by Claude Fable 5.1 <noreply@anthropic.com>. The working tree is clean.
+
+The commit contains:
+
+- `easycrypt/XtM.ec` and `easycrypt/README.md`, the formalization and its documentation.
+- `CLAUDE.md`, the project instructions for the EasyCrypt MCP server.
+- `llm/conversation.txt`, the transcript you exported.
+- The `.gitignore` change that excludes EasyCrypt's `.eco` cache files, so `easycrypt/XtM.eco` was not committed.
+
+The commit message summarizes the proof structure and the G1 deviation from Listing 4. Nothing has been pushed.
+
+----------------------------------------------------------------
+[2026-10-08 19:28:10] USER
+----------------------------------------------------------------
+push it
+
+[2026-10-08 19:28:15] Bash(git remote -v && git branch -vv && git push 2>&1)
+  ⎿  origin	github.com/[REDACTED] (fetch)
+     origin	github.com/[REDACTED] (push)
+     * main 254df19 [origin/main: ahead 1] Formalize Theorem 1 (hybrid IND-CCA security of XtM) in EasyCrypt
+       ... (2 more lines)
+
+[2026-10-08 19:28:22] ASSISTANT
+Pushed. `main` on `origin` (github.com/[REDACTED]) now points at `254df19`, moved forward from `c9eee33`.
+
+----------------------------------------------------------------
+[2026-10-08 19:41:06] USER
+----------------------------------------------------------------
+The exported conversation is lacking full commands, where can I find the commands you ran and how do I export a more complete log to the file?
+
+[2026-10-08 19:41:12] ASSISTANT
+The `/export` command only writes the rendered chat view, with tool calls abbreviated. The complete record, including every command and tool result, is the session transcript that Claude Code keeps as JSONL. Let me locate it and check its structure.
+
+[2026-10-08 19:41:16] Bash(cd /root/.claude/projects/-root-xtm-proof/ && ls -la *.jsonl && wc -l a4d87c84-71e0-4681-82ee-cd8a28…)
+  ⎿  -rw------- 1 root root 1863341 Oct  8 21:41 a4d87c84-71e0-4681-82ee-cd8a28dcce49.jsonl
+     672 a4d87c84-71e0-4681-82ee-cd8a28dcce49.jsonl
+          33 ai-title
+       ... (16 more lines)
+
+[2026-10-08 19:41:24] Bash(cd /root/.claude/projects/-root-xtm-proof/ && F=a4d87c84-71e0-4681-82ee-cd8a28dcce49.jsonl; jq -c 's…)
+  ⎿  "Please formalize the proof in Theorem 1 (paper/main.tex) in EasyCrypt"
+     [{"type":"tool_result","tool_use_id":"toolu_01DhXmBbjGrrunbCFVd25V9E","content":"total 44\ndrwxr-xr-x  6 root root  4096 Oct  8 18:04 .\ndrwx------ 13 root root  4"}]
+     [{"type":"tool_result","tool_use_id":"toolu_01BuyS5cSpGgoz71FjLCWD4u","content":"<persisted-output>\nOutput too large (36.6KB). Full output saved to: /root/.claud"}]
+       ... (14 more lines)
+
+[2026-10-08 19:41:28] ASSISTANT
+Some tool results were too large for the chat and were saved to separate files, so the script should inline those too. I'll write the script and run it.
+
+[2026-10-08 19:41:40] Bash(cat > llm/export_full.sh <<'EOF')
+  ⎿  (error) Exit code 2
+     ls: cannot access '/root/.claude/projects/-root-xtm_proof/*.jsonl': No such file or directory
+
+[2026-10-08 19:41:43] ASSISTANT
+The project directory name escapes underscores too. I'll fix that mapping and rerun.
+
+[2026-10-08 19:41:45] Bash(sed -i "s#sed 's\#/\#-\#g'#sed 's/[^A-Za-z0-9]/-/g'#" llm/export_full.sh && grep -n 'proj=' llm/expo…)
+  ⎿  12:proj="$HOME/.claude/projects/$(pwd | sed 's/[^A-Za-z0-9]/-/g')"
+     wrote llm/conversation_full.txt (4840 lines) from /root/.claude/projects/-root-xtm-proof/a4d87c84-71e0-4681-82ee-cd8a28dcce49.jsonl
+     82
+       ... (51 more lines)
+
+[2026-10-08 19:41:49] ASSISTANT
+The spilled outputs are referenced mid-line, so I'll check the inlining caught all of them and spot-check an EasyCrypt MCP call in the log.
+
+[2026-10-08 19:41:51] Bash(grep -c 'Full output saved to' llm/conversation_full.txt; grep -o 'Full output saved to: [^ ]*' llm/…)
+  ⎿  3
+     Full output saved to: /
+     Full output saved to: /,
+       ... (31 more lines)
+
+[2026-10-08 19:42:09] ASSISTANT
+The complete log is now in `llm/conversation_full.txt`, generated by a reusable script at `llm/export_full.sh`. Both are uncommitted.
+
+**Where the commands live.** Claude Code records every session as JSONL under `~/.claude/projects/<escaped cwd>/<session-id>.jsonl`. For this project that is:
+
+```
+/root/.claude/projects/-root-xtm-proof/a4d87c84-71e0-4681-82ee-cd8a28dcce49.jsonl
+```
+
+Each line is one event. Assistant lines hold the text and `tool_use` blocks with the full input, such as the exact `command` of a Bash call or the `phrase` of an EasyCrypt MCP call. User lines hold the `tool_result` blocks. Tool outputs over a few kilobytes are not stored inline but spilled to `tool-results/*.txt` next to the transcript, with only a preview in the JSONL. The `/export` command renders the chat view and abbreviates tool calls, which is why your export is incomplete.
+
+**How to export the full log.** Run from the repository root:
+
+```
+llm/export_full.sh                       # latest session of this project -> llm/conversation_full.txt
+llm/export_full.sh SESSION.jsonl OUT.txt # explicit transcript and output
+```
+
+The script uses `jq` to print, in order, every user message, assistant message, tool call with its complete arguments, and tool result, each with a timestamp. It inlines the spilled large outputs, and marks failed tool calls as errors. For this session the result is 4840 lines covering 80 tool calls: 43 shell commands and 37 EasyCrypt MCP calls (loads, steps and tries), including the multi-line tactic scripts that were probed interactively.
+
+Not included are thinking blocks, which the transcript stores in redacted form, and the automatic context compaction summary, which appears as a system message rather than a conversation turn.
+
+----------------------------------------------------------------
+[2026-10-08 20:04:25] USER
+----------------------------------------------------------------
+Please commit and push the full log
+
+[2026-10-08 20:04:32] Bash(git add llm/export_full.sh llm/conversation_full.txt && git -c user.name="Claude Fable 5.1" -c user.…)
+  ⎿     254df19..3b92cf2  main -> main
+     3b92cf2 Claude Fable 5.1
+
+[2026-10-08 20:04:38] ASSISTANT
+Committed and pushed as `3b92cf2` on `main`, authored by Claude Fable 5.1. The commit adds `llm/conversation_full.txt` and `llm/export_full.sh`. The working tree is clean and `origin/main` is up to date.
+
+----------------------------------------------------------------
+[2026-10-08 22:18:22] USER
+----------------------------------------------------------------
+I updated the paper. Please check that the changes reflect your findings. Next I want you to look at the variants proposed in the paper (aggregated tags, Wegman-Carter MACs, and the new Nested variant). Prove these in EasyCrypt.
+
+[2026-10-08 22:18:27] ASSISTANT
+I'll start by looking at what changed in the paper, then read the variant sections.
+
+[2026-10-08 22:18:28] Bash(git status --short && git log --oneline -5 && git diff --stat HEAD && git diff HEAD -- paper/main.te…)
+  ⎿  4494ce2 Fix issue with line numbers
+     d38c9a4 Idea of Nested variant
+     45f5aa7 Also fix the proof text
+       ... (2 more lines)
+
+[2026-10-08 22:18:32] ASSISTANT
+The changes are already committed. Let me read the diff of those commits and the paper's current variant sections.
+
+[2026-10-08 22:18:33] Bash(git diff 3b92cf2..HEAD --stat && git diff 3b92cf2..HEAD -- paper/main.tex)
+  ⎿   paper/main.tex | 129 +++++++++++++++++++++++++++++++++++----------------------
+      1 file changed, 79 insertions(+), 50 deletions(-)
+     diff --git a/paper/main.tex b/paper/main.tex
+       ... (292 more lines)
+
+[2026-10-08 22:19:43] Bash(sed -n 420,470p paper/main.tex; echo ======; sed -n 560,580p paper/main.tex; echo ======; sed -n 840…)
+  ⎿  \end{algorithm}
+     
+     \subsubsection{MAC variants}
+       ... (242 more lines)
+
+[2026-10-08 22:19:48] Bash(sed -n 1010,1100p paper/main.tex; echo ======; grep -n 'AXU\|axu\|epsilon' paper/main.tex | head -30…)
+  ⎿      }
+         \Return{$\kslp \oplus \ksrp$}
+       }
+       ... (115 more lines)
+
+[2026-10-08 22:27:21] Bash(cd /tmp/claude-0/-root-xtm-proof/a4d87c84-71e0-4681-82ee-cd8a28dcce49/scratchpad && mkdir -p nest &&…)
+  ⎿                                                     [warning] [Gen.ec:-1] running on OCaml 5.3.0: OCaml 5.0-5.3 have a garbage-collector regression (OCaml issue #13643) that can cause severe memory blowup in EasyCrypt; please upgrade to OCaml >= 5.4
+     [-] [0002] 2.7% (-1.0B / [frag -1.0B])[\] [0003] 5.1% (-1.0B / [frag -1.0B])[|] [0004] 6.4% (-1.0B / [frag -1.0B])[/] [0005] 8.8% (-1.0B / [frag -1.0B])[-] [0006] 11.6% (-1.0B / [frag -1.0B])[\] [0007] 12.9% (-1.0B / [frag -1.0B])[|] [0008] 15.3% (-1.0B / [frag -1.0B])[/] [0009] 17.5% (-1.0B / [frag -1.0B])[-] [0010] 21.0% (-1.0B / [frag -1.0B])[\] [0011] 30.5% (-1.0B / [frag -1.0B])[|] [0012] 37.1% (-1.0B / [frag -1.0B])[/] [0013] 38.6% (-1.0B / [frag -1.0B])[-] [0014] 41.3% (-1.0B / [frag -1.0B])[\] [0015] 43.2% (-1.0B / [frag -1.0B])[|] [0015] 45.8% (-1.0B / [frag -1.0B])[/] [0016] 47.9% (-1.0B / [frag -1.0B])[-] [0016] 51.6% (-1.0B / [frag -1.0B])[\] [0017] 54.9% (-1.0B / [frag -1.0B])[|] [0018] 65.8% (-1.0B / [frag -1.0B])[/] [0019] 76.9% (-1.0B / [frag -1.0B])[-] [0020] 86.5% (-1.0B / [frag -1.0B])[\] [0020] 87.7% (-1.0B / [frag -1.0B])[|] [0020] 90.9% (-1.0B / [frag -1.0B])[/] [0021] 91.5% (-1.0B / [frag -1.0B])[-] [0022] 97.6% (-1.0B / [frag -1.0B])[\] [0023] 99.0% (-1.0B / [frag -1.0B])[|] [0024] 100.0% (-1.0B / [frag -1.0B])[/] [0024] 100.0% (-1.0B / [frag -1.0B])                                                                      x <> zeror => injective (fun (y : t) => y * x).
+       
+       ... (59 more lines)
+
+[2026-10-08 22:27:34] Bash(cd /tmp/claude-0/-root-xtm-proof/a4d87c84-71e0-4681-82ee-cd8a28dcce49/scratchpad/nest && easycrypt c…)
+  ⎿  =====
+     957 easycrypt/XtM.ec
+     (* ------------------------------------------------------------------------
+       ... (138 more lines)
+
+[2026-10-08 22:27:40] Bash(sed -n 140,520p easycrypt/XtM.ec)
+  ⎿  module type Adversary (O : CCA_Oracle) = {
+       proc guess(pk : pk_t, c : ctxt_t, k : key_t) : bool { O.dec }
+     }.
+       ... (377 more lines)
+
+[2026-10-08 22:27:43] ASSISTANT
+Reading the rest of the existing proof so the refactor keeps the proven hop scripts intact.
+
+[2026-10-08 22:27:45] Bash(sed -n 520,957p easycrypt/XtM.ec)
+  ⎿  proof.
+     proc.
+     call{1} (_: true ==> true); first by apply (A_ll O2); islossless.
+       ... (435 more lines)
+
+[2026-10-08 22:30:09] ASSISTANT
+The hop scripts carry over almost verbatim. I'm now writing the generic theory file, then the four instance files.
+
+[2026-10-08 22:33:56] Write(/root/xtm_proof/easycrypt/Generic.ec)
+  ⎿  File created successfully at: /root/xtm_proof/easycrypt/Generic.ec (file state is current in your context — no need to Read it back)
+
+[2026-10-08 22:34:01] Bash(easycrypt compile easycrypt/Generic.ec 2>&1 | grep -v '^\[' | grep -v 'warning' | head -40)
+  ⎿  (Bash completed with no output)
+
+[2026-10-08 22:34:07] Bash(easycrypt compile easycrypt/Generic.ec > /tmp/claude-0/gen.log 2>&1; echo "exit=$?"; tr '\r' '\n' < …)
+  ⎿  exit=1
+                                                        
+                                                        
+       ... (2 more lines)
+
+[2026-10-08 22:34:12] Bash(sed -n 312,316p easycrypt/Generic.ec)
+  ⎿  (* Decapsulation oracle of G1 and G2: the challenge component c1* (and c2*
+        if fix2) decapsulates to the encapsulated key k1* (k2*): the change of G1 *)
+     module O2 = {
+       ... (1 more lines)
+
+[2026-10-08 22:34:18] ASSISTANT
+The comment contains `k2*)`, which closes the comment early. I'll fix every such occurrence and recompile.
+
+[2026-10-08 22:34:21] Bash(grep -n '[a-z0-9]\*)' easycrypt/Generic.ec; sed -i 's/(and c2\*$/(and c*_2/; s/if fix2) decapsulates…)
+  ⎿  314:   if fix2) decapsulates to the encapsulated key k1* (k2*): the change of G1 *)
+     
+     (* Decapsulation oracle of G1 and G2: the challenge component c1* (and c*_2
+       ... (2 more lines)
+
+[2026-10-08 22:34:29] ASSISTANT
+Parsing now passes and the first failure is in the MAC-reduction simulation proof, as expected. I'll work on it interactively.
+
+[2026-10-08 22:34:29] Bash(grep -n 'equiv hop2_sim' easycrypt/Generic.ec && sed -n 580,600p easycrypt/Generic.ec)
+  ⎿  677:equiv hop2_sim :
+     744:+ by byequiv hop2_sim.
+                   (nobad V.sk1 V.c1s V.k1s V.sk2 V.c2s V.k2s){1} => ={res}) => //.
+       ... (20 more lines)
+
+[2026-10-08 22:34:59] Edit(/root/xtm_proof/easycrypt/Generic.ec)
+  ⎿  The file /root/xtm_proof/easycrypt/Generic.ec has been updated successfully.
+
+[2026-10-08 22:35:04] Bash(easycrypt compile easycrypt/Generic.ec > /tmp/claude-0/gen.log 2>&1; echo "exit=$?"; tr '\r' '\n' < …)
+  ⎿  exit=1
+     [critical] [easycrypt/Generic.ec: line 694 (58-61)] nothing to introduce
+     678:equiv hop2_sim :
+       ... (1 more lines)
+
+[2026-10-08 22:35:10] mcp__easycrypt__ec_load(/root/xtm_proof/easycrypt/Generic.ec)
+  ⎿  {"text":"added type: `key'\nadded operator +^ : key -> key -> key\nadded operator zero : key\nadded axiom: `xorC'\nadded axiom: `xorA'\nadded axiom: `xorK'\nadded axiom: `xor0'\nadded lemma: `xorKK'\nadded operator dkey : key Distr.distr\nadded axiom: `dkey_ll'\nadded axiom: `dkey_uni'\nadded axiom: `dkey_fu'\nadded lemma: `dkey_funi'\nadded type: `mkey'\nadded operator dmkey : mkey Distr.distr\nadded axiom: `dmkey_ll'\nadded axiom: `dmkey_uni'\nadded axiom: `dmkey_fu'\nadded type: `msg'\nadded type: `tag'\nadded operator mac : mkey -> msg -> tag\nadded type: `pk_t'\nadded type: `sk_t'\nadded type: `key_t'\nadded type: `ctxt_t'\nadded operator dk : key_t Distr.distr\nadded operator decaps : sk_t -> ctxt_t -> key_t option\nadded type: `pkey1'\nadded type: `skey1'\nadded type: `ctxt1'\nadded type: `pkey2'\nadded type: `skey2'\nadded type: `ctxt2'\nadded operator decaps1 : skey1 -> ctxt1 -> (key * mkey) option\nadded operator decaps2 : skey2 -> ctxt2 -> (key * mkey) option\nadded type: `tg'\nadded operator mktag : mkey -> mkey -> ctxt1 -> ctxt2 -> tg\nadded operator fix2 : bool\nadded operator mstar : mkey -> ctxt1 -> ctxt2 -> msg\nadded operator build : mkey -> ctxt1 -> ctxt2 -> tag -> tg\nadded operator qmsg : mkey -> ctxt1 -> ctxt2 -> tg -> msg\nadded operator qtag : mkey -> ctxt1 -> ctxt2 -> tg -> tag\nadded operator side : mkey -> ctxt1 -> ctxt2 -> tg -> bool\nadded axiom: `mktag_build'\nadded axiom: `check_split'\nadded axiom: `query_fresh'\nadded type: `xpkey'\nadded type: `xskey'\nadded type: `xctxt'\nadded operator accept : (key * mkey) option ->\n                        (key * mkey) option -> ctxt1 -> ctxt2 -> tg -> bool\nadded operator xtm_decaps : xskey -> xctxt -> key option\nadded operator k2of : skey2 ->\n                      ctxt2 -> key * mkey -> ctxt2 -> (key * mkey) option\nadded lemma: `RandK_ll'\nadded axiom: `K1_keygen_ll'\nadded axiom: `K1_encaps_ll'\nadded axiom: `K2_keygen_ll'\nadded axiom: `K2_encaps_ll'\nadded axiom: `A_ll'\nadded operator nobad : skey1 ->\n                       ctxt1 ->\n                       key * mkey -> skey2 -> ctxt2 -> key * mkey -> bool\nadded lemma: `hop0_equiv'\nadded lemma: `corr1_equiv'\nadded lemma: `corr2_equiv'\nadded lemma: `hop0'\nadded lemma: `hop1_real'\nadded lemma: `hop1_rand'\nadded lemma: `hop1'\nNo active proof.\n","uuid":191,"changed":true}
+
+[2026-10-08 22:35:21] mcp__easycrypt__ec_step(equiv hop2_sim :)
+  ⎿  {"text":"Current goal (remaining: 2)\n\nType variables: <none>\n\n&1: {k1, k2 : (key * mkey) option, c1 : ctxt1, c2 : ctxt2, t : tg,\n    r : key option, c : xctxt}\n&2: {v, v0 : bool, km2 : mkey, t0 : tag, m : msg,\n    k1, k2 : (key * mkey) option, c1 : ctxt1, c2 : ctxt2, t : tg,\n    r : key option, c : xctxt}\nh1: V.k1s{1}.`1 = V.k1s{2}.`1\nh2: V.forged{1} => OVer.flag{2}\n------------------------------------------------------------------------\nc{2} <> (V.c1s{2}, V.c2s{2}, mktag V.k1s{1}.`2 V.k2s{2}.`2 V.c1s{2} V.c2s{2}) =>\nc{2}.`1 = V.c1s{2} =>\n(k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2 <> None<:key * mkey> =>\n (mac V.k1s{1}.`2\n    (qmsg (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2 c{2}.`1 c{2}.`2\n       c{2}.`3) =\n  qtag (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2 c{2}.`1 c{2}.`2\n    c{2}.`3 =>\n  ! (qmsg (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2 c{2}.`1 c{2}.`2\n       c{2}.`3 =\n     mstar V.k2s{2}.`2 c{2}.`1 V.c2s{2} /\\\n     qtag (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2 c{2}.`1 c{2}.`2\n       c{2}.`3 =\n     mac V.k1s{1}.`2 (mstar V.k2s{2}.`2 c{2}.`1 V.c2s{2})) =>\n  (side (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2 c{2}.`1 c{2}.`2\n     c{2}.`3 =>\n   mktag V.k1s{1}.`2 (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2\n     c{2}.`1 c{2}.`2 =\n   c{2}.`3 /\\\n   (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2 <> None<:key * mkey> =>\n    mktag V.k1s{1}.`2 (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2\n      c{2}.`1 c{2}.`2 =\n    c{2}.`3 =>\n    V.k1s{1}.`1 +^ (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`1 =\n    V.k1s{2}.`1 +^ (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`1)) /\\\n  (! side (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2 c{2}.`1 c{2}.`2\n       c{2}.`3 =>\n   ! accept (Some V.k1s{1}) (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2) c{2}.`1\n       c{2}.`2 c{2}.`3)) /\\\n (! (mac V.k1s{1}.`2\n       (qmsg (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2 c{2}.`1\n          c{2}.`2 c{2}.`3) =\n     qtag (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2 c{2}.`1 c{2}.`2\n       c{2}.`3 /\\\n     ! (qmsg (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2 c{2}.`1\n          c{2}.`2 c{2}.`3 =\n        mstar V.k2s{2}.`2 c{2}.`1 V.c2s{2} /\\\n        qtag (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2 c{2}.`1\n          c{2}.`2 c{2}.`3 =\n        mac V.k1s{1}.`2 (mstar V.k2s{2}.`2 c{2}.`1 V.c2s{2}))) =>\n  (mac V.k1s{1}.`2\n     (qmsg (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2 c{2}.`1\n        c{2}.`2 c{2}.`3) =\n   qtag (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2 c{2}.`1 c{2}.`2\n     c{2}.`3 =>\n   side (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2 c{2}.`1 c{2}.`2\n     c{2}.`3 =>\n   mktag V.k1s{1}.`2 (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2\n     c{2}.`1 c{2}.`2 =\n   c{2}.`3 /\\\n   (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2 <> None<:key * mkey> =>\n    mktag V.k1s{1}.`2 (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2\n      c{2}.`1 c{2}.`2 =\n    c{2}.`3 =>\n    V.k1s{1}.`1 +^ (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`1 =\n    V.k1s{2}.`1 +^ (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`1 /\\\n    OVer.flag{2})) /\\\n  (! (mac V.k1s{1}.`2\n        (qmsg (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2 c{2}.`1\n           c{2}.`2 c{2}.`3) =\n      qtag (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2 c{2}.`1\n        c{2}.`2 c{2}.`3 /\\\n      side (oget (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2)).`2 c{2}.`1\n        c{2}.`2 c{2}.`3) =>\n   ! accept (Some V.k1s{1}) (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2) c{2}.`1\n       c{2}.`2 c{2}.`3))) /\\\n(k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2 = None<:key * mkey> =>\n ! accept (Some V.k1s{1}) (k2of V.sk2{2} V.c2s{2} V.k2s{2} c{2}.`2) c{2}.`1\n     c{2}.`2 c{2}.`3)\n","uuid":197,"changed":true}
+
+[2026-10-08 22:35:34] mcp__easycrypt__ec_try(case: (c{2}) => c1 c2 t /= hne ->>.)
+  ⎿  {"text":"Current goal\n\nType variables: <none>\n\n------------------------------------------------------------------------\n&1 (left ) : {b' : bool, ks1 : key, km1 : mkey}\n&2 (right) : {ks1 : key, t : tag}\n\npre =\n  (glob A){1} = (glob A){2} /\\\n  (glob K1){1} = (glob K1){2} /\\ (glob K2){1} = (glob K2){2}\n\n(V.pk1, V.sk1) <@ K1.keygen()       ( 1)  OVer.flag <- false                   \n(V.pk2, V.sk2) <@ K2.keygen()       ( 2)  (V.pk1, V.sk1) <@ K1.keygen()        \n(V.k1s, V.c1s) <@ K1.encaps(V.pk1)  ( 3)  (V.pk2, V.sk2) <@ K2.keygen()        \nkm1 <$ dmkey                        ( 4)  (V.k1s, V.c1s) <@ K1.encaps(V.pk1)   \nks1 <$ dkey                         ( 5)  OVer.k <$ dmkey                      \nV.k1s <- (ks1, km1)                 ( 6)  ks1 <$ dkey                          \n(V.k2s, V.c2s) <@ K2.encaps(V.pk2)  ( 7)  V.k1s <- (ks1, witness<:mkey>)       \nV.cs <-                             ( 8)  (V.k2s, V.c2s) <@ K2.encaps(V.pk2)   \n  (V.c1s, V.c2s,                    (  )                                       \n   mktag km1 V.k2s.`2 V.c1s V.c2s)  (  )                                       \nV.forged <- false                   ( 9)  OVer.ms <- mstar V.k2s.`2 V.c1s V.c2s\n                                    (10)  OVer.ts <- mac OVer.k OVer.ms        \n                                    (11)  t <- OVer.ts                         \n                                    (12)  V.cs <-                              \n                                    (  )    (V.c1s, V.c2s,                     \n                                    (  )     build V.k2s.`2 V.c1s V.c2s t)     \n\npost =\n  ((((V.pk1{1}, V.pk2{1}), V.cs{1}, V.k1s{1}.`1 +^ V.k2s{1}.`1).`1 =\n    ((V.pk1{2}, V.pk2{2}), V.cs{2}, V.k1s{2}.`1 +^ V.k2s{2}.`1).`1 /\\\n    ((V.pk1{1}, V.pk2{1}), V.cs{1}, V.k1s{1}.`1 +^ V.k2s{1}.`1).`2 =\n    ((V.pk1{2}, V.pk2{2}), V.cs{2}, V.k1s{2}.`1 +^ V.k2s{2}.`1).`2 /\\\n    ((V.pk1{1}, V.pk2{1}), V.cs{1}, V.k1s{1}.`1 +^ V.k2s{1}.`1).`3 =\n    ((V.pk1{2}, V.pk2{2}), V.cs{2}, V.k1s{2}.`1 +^ V.k2s{2}.`1).`3) /\\\n   (glob A){1} = (glob A){2} /\\\n   (V.pk1{1} = V.pk1{2} /\\\n    V.pk2{1} = V.pk2{2} /\\\n    V.sk1{1} = V.sk1{2} /\\\n    V.sk2{1} = V.sk2{2} /\\\n    V.k2s{1} = V.k2s{2} /\\\n    V.c1s{1} = V.c1s{2} /\\ V.c2s{1} = V.c2s{2} /\\ V.cs{1} = V.cs{2}) /\\\n   V.k1s{1}.`1 = V.k1s{2}.`1 /\\\n   V.k1s{1}.`2 = OVer.k{2} /\\\n   OVer.ms{2} = mstar V.k2s{2}.`2 V.c1s{2} V.c2s{2} /\\\n   OVer.ts{2} = mac OVer.k{2} OVer.ms{2} /\\\n   V.cs{2} =\n   (V.c1s{2}, V.c2s{2}, mktag OVer.k{2} V.k2s{2}.`2 V.c1s{2} V.c2s{2}) /\\\n   (V.forged{1} => OVer.flag{2})) &&\n  forall (result_L result_R : bool) (A_L : (glob A)) (forged_L : bool)\n    (A_R : (glob A)) (flag_R : bool),\n    result_L = result_R /\\\n    A_L = A_R /\\\n    (V.pk1{1} = V.pk1{2} /\\\n     V.pk2{1} = V.pk2{2} /\\\n     V.sk1{1} = V.sk1{2} /\\\n     V.sk2{1} = V.sk2{2} /\\\n     V.k2s{1} = V.k2s{2} /\\\n     V.c1s{1} = V.c1s{2} /\\ V.c2s{1} = V.c2s{2} /\\ V.cs{1} = V.cs{2}) /\\\n    V.k1s{1}.`1 = V.k1s{2}.`1 /\\\n    V.k1s{1}.`2 = OVer.k{2} /\\\n    OVer.ms{2} = mstar V.k2s{2}.`2 V.c1s{2} V.c2s{2} /\\\n    OVer.ts{2} = mac OVer.k{2} OVer.ms{2} /\\\n    V.cs{2} =\n    (V.c1s{2}, V.c2s{2}, mktag OVer.k{2} V.k2s{2}.`2 V.c1s{2} V.c2s{2}) /\\\n    (forged_L => flag_R) => forged_L => flag_R\n","uuid":204,"changed":true}
+
+[2026-10-08 22:35:40] ASSISTANT
+The oracle simulation goal went through with the generic axioms. Now aligning the main bodies of the two games: the swaps for the key sampling need adjusting for the new statement layout.
+
+[2026-10-08 22:35:40] mcp__easycrypt__ec_try(wp; call (_: true); wp; rnd; rnd; call (_: true); call (_: true); call (_: true).)
+  ⎿  {"text":"No more goals\n","uuid":206,"changed":true}
+
+[2026-10-08 22:35:45] ASSISTANT
+Both parts went through. I'll write the working script into the file and continue compiling to find the next failure.
+
+[2026-10-08 22:35:53] Edit(/root/xtm_proof/easycrypt/Generic.ec)
+  ⎿  The file /root/xtm_proof/easycrypt/Generic.ec has been updated successfully.
+
+[2026-10-08 22:35:57] Bash(easycrypt compile easycrypt/Generic.ec > /tmp/claude-0/gen.log 2>&1; echo "exit=$?"; tr '\r' '\n' < …)
+  ⎿  exit=1
+     [critical] [easycrypt/Generic.ec: line 1005 (0-71)] cannot find an occurence
+
+[2026-10-08 22:36:07] Bash(sed -n 1000,1010p easycrypt/Generic.ec; grep -n 'local equiv swap_equiv' easycrypt/Generic.ec)
+  ⎿  call (_: PM.XtMK.OCCA.sk{2} = (P.XtMK.OCCA.sk{1}.`2, P.XtMK.OCCA.sk{1}.`1)
+              /\ PM.XtMK.OCCA.cs{2} = (P.XtMK.OCCA.cs{1}.`2, P.XtMK.OCCA.cs{1}.`1,
+                                       swtg P.XtMK.OCCA.cs{1}.`3)).
+       ... (9 more lines)
+
+[2026-10-08 22:36:11] mcp__easycrypt__ec_load(/root/xtm_proof/easycrypt/Generic.ec)
+  ⎿  {"text":"added type: `key'\nadded operator +^ : key -> key -> key\nadded operator zero : key\nadded axiom: `xorC'\nadded axiom: `xorA'\nadded axiom: `xorK'\nadded axiom: `xor0'\nadded lemma: `xorKK'\nadded operator dkey : key Distr.distr\nadded axiom: `dkey_ll'\nadded axiom: `dkey_uni'\nadded axiom: `dkey_fu'\nadded lemma: `dkey_funi'\nadded type: `mkey'\nadded operator dmkey : mkey Distr.distr\nadded axiom: `dmkey_ll'\nadded axiom: `dmkey_uni'\nadded axiom: `dmkey_fu'\nadded type: `msg'\nadded type: `tag'\nadded operator mac : mkey -> msg -> tag\nadded type: `pk_t'\nadded type: `sk_t'\nadded type: `key_t'\nadded type: `ctxt_t'\nadded operator dk : key_t Distr.distr\nadded operator decaps : sk_t -> ctxt_t -> key_t option\nadded type: `pkey1'\nadded type: `skey1'\nadded type: `ctxt1'\nadded type: `pkey2'\nadded type: `skey2'\nadded type: `ctxt2'\nadded operator decaps1 : skey1 -> ctxt1 -> (key * mkey) option\nadded operator decaps2 : skey2 -> ctxt2 -> (key * mkey) option\nadded type: `tg'\nadded operator mktag : mkey -> mkey -> ctxt1 -> ctxt2 -> tg\nadded operator fix2 : bool\nadded operator mstar : mkey -> ctxt1 -> ctxt2 -> msg\nadded operator build : mkey -> ctxt1 -> ctxt2 -> tag -> tg\nadded operator qmsg : mkey -> ctxt1 -> ctxt2 -> tg -> msg\nadded operator qtag : mkey -> ctxt1 -> ctxt2 -> tg -> tag\nadded operator side : mkey -> ctxt1 -> ctxt2 -> tg -> bool\nadded axiom: `mktag_build'\nadded axiom: `check_split'\nadded axiom: `query_fresh'\nadded type: `xpkey'\nadded type: `xskey'\nadded type: `xctxt'\nadded operator accept : (key * mkey) option ->\n                        (key * mkey) option -> ctxt1 -> ctxt2 -> tg -> bool\nadded operator xtm_decaps : xskey -> xctxt -> key option\nadded operator k2of : skey2 ->\n                      ctxt2 -> key * mkey -> ctxt2 -> (key * mkey) option\nadded lemma: `RandK_ll'\nadded axiom: `K1_keygen_ll'\nadded axiom: `K1_encaps_ll'\nadded axiom: `K2_keygen_ll'\nadded axiom: `K2_encaps_ll'\nadded axiom: `A_ll'\nadded operator nobad : skey1 ->\n                       ctxt1 ->\n                       key * mkey -> skey2 -> ctxt2 -> key * mkey -> bool\nadded lemma: `hop0_equiv'\nadded lemma: `corr1_equiv'\nadded lemma: `corr2_equiv'\nadded lemma: `hop0'\nadded lemma: `hop1_real'\nadded lemma: `hop1_rand'\nadded lemma: `hop1'\nadded lemma: `hop2_sim'\nadded lemma: `hop23_a'\nadded lemma: `hop23_b'\nadded lemma: `hop2'\nadded lemma: `otp_equiv'\nadded lemma: `rand_equiv'\nadded axiom: `K1_keygen_ll'\nadded axiom: `K1_encaps_ll'\nadded axiom: `K2_keygen_ll'\nadded axiom: `K2_encaps_ll'\nadded axiom: `A_ll'\nadded lemma: `lemma1'\nadded type: `pkey1'\nadded type: `skey1'\nadded type: `ctxt1'\nadded type: `pkey2'\nadded type: `skey2'\nadded type: `ctxt2'\nadded operator decaps1 : skey1 -> ctxt1 -> (key * mkey) option\nadded operator decaps2 : skey2 -> ctxt2 -> (key * mkey) option\nadded type: `tg'\nadded operator mktag : mkey -> mkey -> ctxt1 -> ctxt2 -> tg\nadded operator swtg : tg -> tg\nadded axiom: `swtgK'\nadded lemma: `swtg_inj'\nadded operator fix2A : bool\nadded operator mstarA : mkey -> ctxt1 -> ctxt2 -> msg\nadded operator buildA : mkey -> ctxt1 -> ctxt2 -> tag -> tg\nadded operator qmsgA : mkey -> ctxt1 -> ctxt2 -> tg -> msg\nadded operator qtagA : mkey -> ctxt1 -> ctxt2 -> tg -> tag\nadded operator sideA : mkey -> ctxt1 -> ctxt2 -> tg -> bool\nadded axiom: `mktag_buildA'\nadded axiom: `check_splitA'\nadded axiom: `query_freshA'\nadded operator mktagB : mkey -> mkey -> ctxt2 -> ctxt1 -> tg\nadded operator fix2B : bool\nadded operator mstarB : mkey -> ctxt2 -> ctxt1 -> msg\nadded operator buildB : mkey -> ctxt2 -> ctxt1 -> tag -> tg\nadded operator qmsgB : mkey -> ctxt2 -> ctxt1 -> tg -> msg\nadded operator qtagB : mkey -> ctxt2 -> ctxt1 -> tg -> tag\nadded operator sideB : mkey -> ctxt2 -> ctxt1 -> tg -> bool\nadded axiom: `mktag_buildB'\nadded axiom: `check_splitB'\nadded axiom: `query_freshB'\nadded lemma: `Swap_ll'\nadded axiom: `K1_keygen_ll'\nadded axiom: `K1_encaps_ll'\nadded axiom: `K2_keygen_ll'\nadded axiom: `K2_encaps_ll'\nadded axiom: `A_ll'\nCurrent goal (remaining: 2)\n\nType variables: <none>\n\n------------------------------------------------------------------------\npre =\n  arg{1} = arg{2} /\\\n  PM.XtMK.OCCA.sk{2} = (P.XtMK.OCCA.sk{1}.`2, P.XtMK.OCCA.sk{1}.`1) /\\\n  PM.XtMK.OCCA.cs{2} =\n  (P.XtMK.OCCA.cs{1}.`2, P.XtMK.OCCA.cs{1}.`1, swtg P.XtMK.OCCA.cs{1}.`3)\n\n    P.XtMK.OCCA.dec ~ SwapO(PM.XtMK.OCCA).dec \n\npost =\n  res{1} = res{2} /\\\n  PM.XtMK.OCCA.sk{2} = (P.XtMK.OCCA.sk{1}.`2, P.XtMK.OCCA.sk{1}.`1) /\\\n  PM.XtMK.OCCA.cs{2} =\n  (P.XtMK.OCCA.cs{1}.`2, P.XtMK.OCCA.cs{1}.`1, swtg P.XtMK.OCCA.cs{1}.`3)\n","uuid":348,"changed":true}
+
+[2026-10-08 22:36:19] mcp__easycrypt__ec_try(proc; inline *; auto => /> &1 &2.)
+  ⎿  (error) : line 3 (0-69): cannot find an occurence
+     source: case: (c{1}) => c1 c2 t /=; case: (P.XtMK.OCCA.cs{1}) => a1 a2 a3 /=.
+     Current goal (remaining: 2)
+       ... (17 more lines)
+
+[2026-10-08 22:36:23] mcp__easycrypt__ec_step(proc; inline *; auto => /> &1 &2.)
+  ⎿  {"text":"Current goal (remaining: 2)\n\nType variables: <none>\n\n&1: {c : P.xctxt}\n&2: {r : key option, c : P.xctxt, c0 : PM.xctxt}\n------------------------------------------------------------------------\n(if c{2} = P.XtMK.OCCA.cs{1} then None<:key>\n else\n   let (c1, c2, t) = c{2} in\n   if decaps1 P.XtMK.OCCA.sk{1}.`1 c1 <> None<:key * mkey> /\\\n      decaps2 P.XtMK.OCCA.sk{1}.`2 c2 <> None<:key * mkey> /\\\n      mktag (oget (decaps1 P.XtMK.OCCA.sk{1}.`1 c1)).`2\n        (oget (decaps2 P.XtMK.OCCA.sk{1}.`2 c2)).`2 c1 c2 =\n      t then\n     Some\n       ((oget (decaps1 P.XtMK.OCCA.sk{1}.`1 c1)).`1 +^\n        (oget (decaps2 P.XtMK.OCCA.sk{1}.`2 c2)).`1)\n   else None<:key>) =\nif c{2}.`2 = P.XtMK.OCCA.cs{1}.`2 /\\\n   c{2}.`1 = P.XtMK.OCCA.cs{1}.`1 /\\ swtg c{2}.`3 = swtg P.XtMK.OCCA.cs{1}.`3\n  then None<:key>\nelse\n  if decaps2 P.XtMK.OCCA.sk{1}.`2 c{2}.`2 <> None<:key * mkey> /\\\n     decaps1 P.XtMK.OCCA.sk{1}.`1 c{2}.`1 <> None<:key * mkey> /\\\n     swtg\n       (mktag (oget (decaps1 P.XtMK.OCCA.sk{1}.`1 c{2}.`1)).`2\n          (oget (decaps2 P.XtMK.OCCA.sk{1}.`2 c{2}.`2)).`2 c{2}.`1 c{2}.`2) =\n     swtg c{2}.`3 then\n    Some\n      ((oget (decaps2 P.XtMK.OCCA.sk{1}.`2 c{2}.`2)).`1 +^\n       (oget (decaps1 P.XtMK.OCCA.sk{1}.`1 c{2}.`1)).`1)\n  else None<:key>\n","uuid":350,"changed":true}
+
+[2026-10-08 22:36:27] ASSISTANT
+The ciphertext variable is on the right side here. Adjusting the case split and finishing with the injectivity facts.
+
+[2026-10-08 22:36:28] mcp__easycrypt__ec_try(case: (c{2}) => c1 c2 t /=; case: (P.XtMK.OCCA.cs{1}) => a1 a2 a3 /=.)
+  ⎿  {"text":"Current goal\n\nType variables: <none>\n\n------------------------------------------------------------------------\n&1 (left ) : {b, b' : bool, k0, k1 : key, k10, k2 : key * mkey, c1 : ctxt1,\n             sk1 : skey1, c2 : ctxt2, sk2 : skey2, pk1 : pkey1, pk2 : pkey2,\n             pk, pk0 : P.xpkey}\n&2 (right) : {b, b', b0 : bool, k0, k1, k : key, k10, k2 : key * mkey,\n             c2 : ctxt1, sk2 : skey1, c1 : ctxt2, sk1 : skey2, pk2 : pkey1,\n             pk1 : pkey2, c : PM.xctxt, pk, pk0, pk3 : PM.xpkey}\n\npre =\n  b{1} = b{2} /\\\n  (glob A){1} = (glob A){2} /\\\n  (glob K1){1} = (glob K1){2} /\\ (glob K2){1} = (glob K2){2}\n\n(pk1, sk1) <@ K1.keygen()               ( 1)  (pk2, sk2) <@ K1.keygen()              \n(pk2, sk2) <@ K2.keygen()               ( 2)  (pk1, sk1) <@ K2.keygen()              \n(pk, P.XtMK.OCCA.sk) <-                 ( 3)  (pk, PM.XtMK.OCCA.sk) <-               \n  ((pk1, pk2), (sk1, sk2))              (  )    ((pk1, pk2), (sk1, sk2))             \npk0 <- pk                               ( 4)  pk0 <- pk                              \n(k10, c1) <@ K1.encaps(pk0.`1)          ( 5)  (k2, c2) <@ K1.encaps(pk0.`2)          \n(k2, c2) <@ K2.encaps(pk0.`2)           ( 6)  (k10, c1) <@ K2.encaps(pk0.`1)         \n(k0, P.XtMK.OCCA.cs) <-                 ( 7)  (k0, PM.XtMK.OCCA.cs) <-               \n  (k10.`1 +^ k2.`1,                     (  )    (k10.`1 +^ k2.`1,                    \n   (c1, c2, mktag k10.`2 k2.`2 c1 c2))  (  )     (c1, c2, mktagB k10.`2 k2.`2 c1 c2))\nk1 <$ dkey                              ( 8)  k1 <$ dkey                             \n                                        ( 9)  pk3 <- pk                              \n                                        (10)  c <- PM.XtMK.OCCA.cs                   \n                                        (11)  k <- if b then k1 else k0              \n\npost =\n  (((pk{1}, P.XtMK.OCCA.cs{1}, if b{1} then k1{1} else k0{1}).`1 =\n    ((pk3{2}.`2, pk3{2}.`1), (c{2}.`2, c{2}.`1, swtg c{2}.`3), k{2}).`1 /\\\n    (pk{1}, P.XtMK.OCCA.cs{1}, if b{1} then k1{1} else k0{1}).`2 =\n    ((pk3{2}.`2, pk3{2}.`1), (c{2}.`2, c{2}.`1, swtg c{2}.`3), k{2}).`2 /\\\n    (pk{1}, P.XtMK.OCCA.cs{1}, if b{1} then k1{1} else k0{1}).`3 =\n    ((pk3{2}.`2, pk3{2}.`1), (c{2}.`2, c{2}.`1, swtg c{2}.`3), k{2}).`3) /\\\n   (glob A){1} = (glob A){2} /\\\n   PM.XtMK.OCCA.sk{2} = (P.XtMK.OCCA.sk{1}.`2, P.XtMK.OCCA.sk{1}.`1) /\\\n   PM.XtMK.OCCA.cs{2} =\n   (P.XtMK.OCCA.cs{1}.`2, P.XtMK.OCCA.cs{1}.`1, swtg P.XtMK.OCCA.cs{1}.`3)) &&\n  forall (result_L result_R : bool) (A_L A_R : (glob A)),\n    result_L = result_R /\\\n    A_L = A_R /\\\n    PM.XtMK.OCCA.sk{2} = (P.XtMK.OCCA.sk{1}.`2, P.XtMK.OCCA.sk{1}.`1) /\\\n    PM.XtMK.OCCA.cs{2} =\n    (P.XtMK.OCCA.cs{1}.`2, P.XtMK.OCCA.cs{1}.`1, swtg P.XtMK.OCCA.cs{1}.`3) =>\n    result_L = result_R\n","uuid":352,"changed":true}
+
+[2026-10-08 22:36:33] mcp__easycrypt__ec_try(wp; rnd; wp; call (_: true); call (_: true); wp; call (_: true); call (_: true).)
+  ⎿  {"text":"No more goals\n","uuid":354,"changed":true}
+
+[2026-10-08 22:36:39] Bash(sed -i 's/  case: (c{1}) => c1 c2 t \/=; case: (P.XtMK.OCCA.cs{1}) => a1 a2 a3 \/=./  case: (c{2}) =…)
+  ⎿  exit=1
+     [critical] [easycrypt/Generic.ec: line 1161 (53-61)] nothing to rewrite
+
+[2026-10-08 22:36:48] Bash(sed -n 1155,1180p easycrypt/Generic.ec)
+  ⎿    op   sideB  <- (fun (_ : mkey) (_ : ctxt2) (_ : ctxt1) (_ : tag) => true)
+       proof *.
+     realize swtgK by done.
+       ... (22 more lines)
+
+[2026-10-08 22:36:53] ASSISTANT
+The main theories compile; only the aggregated-tag instance proofs remain. Working on them interactively.
+
+[2026-10-08 22:36:54] mcp__easycrypt__ec_load(/root/xtm_proof/easycrypt/Generic.ec)
+  ⎿  {"text":"added type: `key'\nadded operator +^ : key -> key -> key\nadded operator zero : key\nadded axiom: `xorC'\nadded axiom: `xorA'\nadded axiom: `xorK'\nadded axiom: `xor0'\nadded lemma: `xorKK'\nadded operator dkey : key Distr.distr\nadded axiom: `dkey_ll'\nadded axiom: `dkey_uni'\nadded axiom: `dkey_fu'\nadded lemma: `dkey_funi'\nadded type: `mkey'\nadded operator dmkey : mkey Distr.distr\nadded axiom: `dmkey_ll'\nadded axiom: `dmkey_uni'\nadded axiom: `dmkey_fu'\nadded type: `msg'\nadded type: `tag'\nadded operator mac : mkey -> msg -> tag\nadded type: `pk_t'\nadded type: `sk_t'\nadded type: `key_t'\nadded type: `ctxt_t'\nadded operator dk : key_t Distr.distr\nadded operator decaps : sk_t -> ctxt_t -> key_t option\nadded type: `pkey1'\nadded type: `skey1'\nadded type: `ctxt1'\nadded type: `pkey2'\nadded type: `skey2'\nadded type: `ctxt2'\nadded operator decaps1 : skey1 -> ctxt1 -> (key * mkey) option\nadded operator decaps2 : skey2 -> ctxt2 -> (key * mkey) option\nadded type: `tg'\nadded operator mktag : mkey -> mkey -> ctxt1 -> ctxt2 -> tg\nadded operator fix2 : bool\nadded operator mstar : mkey -> ctxt1 -> ctxt2 -> msg\nadded operator build : mkey -> ctxt1 -> ctxt2 -> tag -> tg\nadded operator qmsg : mkey -> ctxt1 -> ctxt2 -> tg -> msg\nadded operator qtag : mkey -> ctxt1 -> ctxt2 -> tg -> tag\nadded operator side : mkey -> ctxt1 -> ctxt2 -> tg -> bool\nadded axiom: `mktag_build'\nadded axiom: `check_split'\nadded axiom: `query_fresh'\nadded type: `xpkey'\nadded type: `xskey'\nadded type: `xctxt'\nadded operator accept : (key * mkey) option ->\n                        (key * mkey) option -> ctxt1 -> ctxt2 -> tg -> bool\nadded operator xtm_decaps : xskey -> xctxt -> key option\nadded operator k2of : skey2 ->\n                      ctxt2 -> key * mkey -> ctxt2 -> (key * mkey) option\nadded lemma: `RandK_ll'\nadded axiom: `K1_keygen_ll'\nadded axiom: `K1_encaps_ll'\nadded axiom: `K2_keygen_ll'\nadded axiom: `K2_encaps_ll'\nadded axiom: `A_ll'\nadded operator nobad : skey1 ->\n                       ctxt1 ->\n                       key * mkey -> skey2 -> ctxt2 -> key * mkey -> bool\nadded lemma: `hop0_equiv'\nadded lemma: `corr1_equiv'\nadded lemma: `corr2_equiv'\nadded lemma: `hop0'\nadded lemma: `hop1_real'\nadded lemma: `hop1_rand'\nadded lemma: `hop1'\nadded lemma: `hop2_sim'\nadded lemma: `hop23_a'\nadded lemma: `hop23_b'\nadded lemma: `hop2'\nadded lemma: `otp_equiv'\nadded lemma: `rand_equiv'\nadded axiom: `K1_keygen_ll'\nadded axiom: `K1_encaps_ll'\nadded axiom: `K2_keygen_ll'\nadded axiom: `K2_encaps_ll'\nadded axiom: `A_ll'\nadded lemma: `lemma1'\nadded type: `pkey1'\nadded type: `skey1'\nadded type: `ctxt1'\nadded type: `pkey2'\nadded type: `skey2'\nadded type: `ctxt2'\nadded operator decaps1 : skey1 -> ctxt1 -> (key * mkey) option\nadded operator decaps2 : skey2 -> ctxt2 -> (key * mkey) option\nadded type: `tg'\nadded operator mktag : mkey -> mkey -> ctxt1 -> ctxt2 -> tg\nadded operator swtg : tg -> tg\nadded axiom: `swtgK'\nadded lemma: `swtg_inj'\nadded operator fix2A : bool\nadded operator mstarA : mkey -> ctxt1 -> ctxt2 -> msg\nadded operator buildA : mkey -> ctxt1 -> ctxt2 -> tag -> tg\nadded operator qmsgA : mkey -> ctxt1 -> ctxt2 -> tg -> msg\nadded operator qtagA : mkey -> ctxt1 -> ctxt2 -> tg -> tag\nadded operator sideA : mkey -> ctxt1 -> ctxt2 -> tg -> bool\nadded axiom: `mktag_buildA'\nadded axiom: `check_splitA'\nadded axiom: `query_freshA'\nadded operator mktagB : mkey -> mkey -> ctxt2 -> ctxt1 -> tg\nadded operator fix2B : bool\nadded operator mstarB : mkey -> ctxt2 -> ctxt1 -> msg\nadded operator buildB : mkey -> ctxt2 -> ctxt1 -> tag -> tg\nadded operator qmsgB : mkey -> ctxt2 -> ctxt1 -> tg -> msg\nadded operator qtagB : mkey -> ctxt2 -> ctxt1 -> tg -> tag\nadded operator sideB : mkey -> ctxt2 -> ctxt1 -> tg -> bool\nadded axiom: `mktag_buildB'\nadded axiom: `check_splitB'\nadded axiom: `query_freshB'\nadded lemma: `Swap_ll'\nadded axiom: `K1_keygen_ll'\nadded axiom: `K1_encaps_ll'\nadded axiom: `K2_keygen_ll'\nadded axiom: `K2_encaps_ll'\nadded axiom: `A_ll'\nadded lemma: `swap_equiv'\nadded lemma: `corr2_swap'\nadded lemma: `corr1_swap'\nadded lemma: `indcca2_swap'\nadded lemma: `lemma2'\nadded lemma: `theorem'\nadded type: `pkey1'\nadded type: `skey1'\nadded type: `ctxt1'\nadded type: `pkey2'\nadded type: `skey2'\nadded type: `ctxt2'\nadded operator decaps1 : skey1 -> ctxt1 -> (key * mkey) option\nadded operator decaps2 : skey2 -> ctxt2 -> (key * mkey) option\nadded operator encode : ctxt1 -> ctxt2 -> msg\nadded axiom: `encode_inj'\nadded operator tadd : tag -> tag -> tag\nadded operator tneg : tag -> tag\nadded operator tzero : tag\nadded axiom: `taddC'\nadded axiom: `taddA'\nadded axiom: `tadd0'\nadded axiom: `taddN'\nadded operator ctag : mkey -> mkey -> msg -> tag\nadded axiom: `ctag_mac'\nadded lemma: `tsubK'\nadded lemma: `tsub_eq'\nadded lemma: `swtgK'\nRemaining lemmas to prove:\n mktag_buildA: forall (km1 km2 : mkey) (c1 : ctxt1) (c2 : ctxt2),\n                 ctag km1 km2 (encode c1 c2) =\n                 tadd (mac km1 (encode c1 c2)) (mac km2 (encode c1 c2))\n check_splitA: forall (km1 km2 : mkey) (c1 : ctxt1) (c2 : ctxt2) (t : tag),\n                 ctag km1 km2 (encode c1 c2) = t <=>\n                 mac km1 (encode c1 c2) =\n                 tadd t (tneg (mac km2 (encode c1 c2))) /\\ true\n query_freshA: forall (km1 km2s km2' : mkey) (c1 : ctxt1) (c2 c2s : ctxt2)\n                 (t : tag),\n                 (true => c2 = c2s => km2' = km2s) =>\n                 encode c1 c2 = encode c1 c2s =>\n                 tadd t (tneg (mac km2' (encode c1 c2))) =\n                 mac km1 (encode c1 c2s) =>\n                 true => c2 = c2s /\\ t = ctag km1 km2s (encode c1 c2s)\n mktag_buildB: forall (km2 km1 : mkey) (c2 : ctxt2) (c1 : ctxt1),\n                 mktagB km2 km1 c2 c1 =\n                 tadd (mac km2 (encode c1 c2)) (mac km1 (encode c1 c2))\n check_splitB: forall (km2 km1 : mkey) (c2 : ctxt2) (c1 : ctxt1) (t : tag),\n                 mktagB km2 km1 c2 c1 = t <=>\n                 mac km2 (encode c1 c2) =\n                 tadd t (tneg (mac km1 (encode c1 c2))) /\\ true\n query_freshB: forall (km2 km1s km1' : mkey) (c2 : ctxt2) (c1 c1s : ctxt1)\n                 (t : tag),\n                 (true => c1 = c1s => km1' = km1s) =>\n                 encode c1 c2 = encode c1s c2 =>\n                 tadd t (tneg (mac km1' (encode c1 c2))) =\n                 mac km2 (encode c1s c2) =>\n                 true => c1 = c1s /\\ t = mktagB km2 km1s c2 c1s\n","uuid":419,"changed":true}
+
+[2026-10-08 22:37:15] mcp__easycrypt__ec_try(realize mktag_buildA by move=> *; rewrite ctag_mac.)
+  ⎿  {"text":"added lemma: `mktag_buildA'\nadded lemma: `check_splitA'\nadded lemma: `query_freshA'\nadded lemma: `mktag_buildB'\nadded lemma: `check_splitB'\nadded lemma: `query_freshB'\nNo active proof.\n","uuid":425,"changed":true}
+
+[2026-10-08 22:37:24] Bash(python3 - <<'EOF')
+  ⎿  exit=0
+     0
+
+[2026-10-08 22:37:36] ASSISTANT
+The generic theory compiles with no admits. Next, the four instance files. First a look at the product-distribution lemmas the Wegman-Carter instance needs, while I write the plain XtM instance.
+
+[2026-10-08 22:37:36] mcp__easycrypt__ec_step(print dprod_ll. print dprod_uni. print dprod_fu. print dprod_funi.)
+  ⎿  {"text":"* In [lemmas or axioms]:\n\n(* Distr.dprod_ll (shorten name: dprod_ll) *)\nlemma dprod_ll ['a, 'b]:\n  forall (da : 'a Distr.distr) (db : 'b Distr.distr),\n    is_lossless (da `*` db) <=> is_lossless da /\\ is_lossless db.\n\n* In [lemmas or axioms]:\n\n(* Distr.dprod_uni (shorten name: dprod_uni) *)\nlemma dprod_uni ['a, 'b]:\n  forall (da : 'a Distr.distr) (db : 'b Distr.distr),\n    is_uniform da => is_uniform db => is_uniform (da `*` db).\n\n* In [lemmas or axioms]:\n\n(* Distr.dprod_fu (shorten name: dprod_fu) *)\nlemma dprod_fu ['a, 'b]:\n  forall (da : 'a Distr.distr) (db : 'b Distr.distr),\n    is_full (da `*` db) <=> is_full da /\\ is_full db.\n\n* In [lemmas or axioms]:\n\n(* Distr.dprod_funi (shorten name: dprod_funi) *)\nlemma dprod_funi ['a, 'b]:\n  forall (da : 'a Distr.distr) (db : 'b Distr.distr),\n    is_funiform da => is_funiform db => is_funiform (da `*` db).\n\nNo active proof.\n","uuid":425,"changed":false}
+
+[2026-10-08 22:38:23] Write(/root/xtm_proof/easycrypt/XtM.ec)
+  ⎿  The file /root/xtm_proof/easycrypt/XtM.ec has been updated successfully. (file state is current in your context — no need to Read it back)
+
+[2026-10-08 22:38:28] Bash(easycrypt compile easycrypt/XtM.ec > /tmp/claude-0/xtm.log 2>&1; echo "exit=$?"; tr '\r' '\n' < /tmp…)
+  ⎿  exit=0
+
+[2026-10-08 22:39:34] Write(/root/xtm_proof/easycrypt/XtMXor.ec)
+  ⎿  File created successfully at: /root/xtm_proof/easycrypt/XtMXor.ec (file state is current in your context — no need to Read it back)
+
+[2026-10-08 22:40:13] Write(/root/xtm_proof/easycrypt/XtMWC.ec)
+  ⎿  File created successfully at: /root/xtm_proof/easycrypt/XtMWC.ec (file state is current in your context — no need to Read it back)
+
+[2026-10-08 22:40:57] Write(/root/xtm_proof/easycrypt/XtNM.ec)
+  ⎿  File created successfully at: /root/xtm_proof/easycrypt/XtNM.ec (file state is current in your context — no need to Read it back)
+
+[2026-10-08 22:40:59] ASSISTANT
+All three variant files are written. Compiling them now in parallel.
+
+[2026-10-08 22:41:01] Bash(easycrypt compile easycrypt/XtMXor.ec > /tmp/claude-0/xor.log 2>&1; echo "xor exit=$?"; tr '\r' '\n'…)
+  ⎿  xor exit=0
+
+[2026-10-08 22:41:07] Bash(easycrypt compile easycrypt/XtMWC.ec > /tmp/claude-0/wc.log 2>&1; echo "wc exit=$?"; tr '\r' '\n' < …)
+  ⎿  wc exit=1
+     [critical] [easycrypt/XtMWC.ec: line 71 (0-35)] conclusion must be an equation
+
+[2026-10-08 22:41:13] Bash(easycrypt compile easycrypt/XtNM.ec > /tmp/claude-0/nm.log 2>&1; echo "nm exit=$?"; tr '\r' '\n' < /…)
+  ⎿  nm exit=1
+     [critical] [easycrypt/XtNM.ec: line 18 (39-40)] parse error
+     realize taddA by move=> x y z /=; ring.
+       ... (3 more lines)
+
+[2026-10-08 22:41:24] ASSISTANT
+Two small issues: a comment in the nested file again contains `t1*)`, and one Wegman-Carter field identity needs a different tactic. Fixing the comment and inspecting the field goal.
+
+[2026-10-08 22:41:28] Bash(grep -n '[a-z0-9]\*)' easycrypt/*.ec; sed -i 's/forgery unless (c1, t1) = (c1\*, t1\*), i.e. unless …)
+  ⎿  easycrypt/XtNM.ec:18:   forgery unless (c1, t1) = (c1*, t1*), i.e. unless the query is c*
+     nm exit=0
+
+[2026-10-08 22:41:33] ASSISTANT
+The nested variant compiles. Now the Wegman-Carter field identity, interactively.
+
+[2026-10-08 22:41:34] mcp__easycrypt__ec_load(/root/xtm_proof/easycrypt/XtMWC.ec)
+  ⎿  {"text":"added type: `fe'\nadded operator dfe : fe Distr.distr\nadded axiom: `dfe_ll'\nadded axiom: `dfe_uni'\nadded axiom: `dfe_fu'\nadded type: `pkey1'\nadded type: `skey1'\nadded type: `ctxt1'\nadded type: `pkey2'\nadded type: `skey2'\nadded type: `ctxt2'\nadded operator decaps1 : skey1 -> ctxt1 -> (key * (fe * fe)) option\nadded operator decaps2 : skey2 -> ctxt2 -> (key * (fe * fe)) option\nadded operator encode : ctxt1 -> ctxt2 -> fe\nadded axiom: `encode_inj'\nadded lemma: `encode_inj'\nadded lemma: `taddC'\nadded lemma: `taddA'\nadded lemma: `tadd0'\nRemaining lemmas to prove:\n taddN: forall (x : fe), x - x = zeror\n ctag_mac: forall (k1 k2 : fe * fe) (m : fe),\n             (k1.`1 + k2.`1) * m + (k1.`2 + k2.`2) =\n             k1.`1 * m + k1.`2 + (k2.`1 * m + k2.`2)\n","uuid":21,"changed":true}
+
+[2026-10-08 22:41:42] mcp__easycrypt__ec_try(realize taddN by move=> x; rewrite subrr.)
+  ⎿  {"text":"added lemma: `taddN'\nadded lemma: `ctag_mac'\nNo active proof.\n","uuid":23,"changed":true}
+
+[2026-10-08 22:41:48] Bash(sed -i 's/^realize taddN by move=> x \/=; ring\.$/realize taddN by move=> x; rewrite subrr./' easycr…)
+  ⎿  wc exit=0
+     easycrypt/XtMWC.ec:0
+     easycrypt/XtM.ec:0
+       ... (9 more lines)
+
+[2026-10-08 22:42:17] Bash(cat easycrypt/README.md)
+  ⎿  # EasyCrypt proof of Theorem 1
+     
+     `XtM.ec` formalises Theorem 1 of `paper/main.tex` (hybrid IND-CCA security
+       ... (75 more lines)
+
+[2026-10-08 22:42:54] Write(/root/xtm_proof/easycrypt/README.md)
+  ⎿  The file /root/xtm_proof/easycrypt/README.md has been updated successfully. (file state is current in your context — no need to Read it back)
+
+[2026-10-08 22:42:59] Bash(rm -f easycrypt/*.eco && time (for f in Generic XtM XtMXor XtMWC XtNM; do easycrypt compile easycryp…)
+  ⎿  Generic exit=0
+     XtM exit=0
+     XtMXor exit=0
+       ... (12 more lines)
+
+[2026-10-08 22:43:28] ASSISTANT
+All five files rebuild cleanly from scratch in about ten seconds, with no admits. Writing up the results.
+
+**Paper check.** Your fixes match my findings: the correctness definition now reads `≤ δ`, and G1 uses the encapsulated key as the decapsulation of c₁*, with the explanation of why the reduction needs that. Three slips remain in the new text:
+
+- In Listing 4, the c₂ branch of G1 (label `line:game1r`) reads `k'₂ ≠ k₂*` where it should be the assignment `k'₂ ← k₂*`.
+- The prose below it says "we overwrite the decapsulated value with the encapsulated value if c₁ = c₁*" for the c₂ case; that should be c₂ = c₂*.
+- The listings of Appendix A (games G₁' and G₁'') still show the old, unsimulatable form of G1.
+
+**Variants, all proven in EasyCrypt** (no commit made; the five files under `easycrypt/` are uncommitted). The proof is now one generic theory, `Generic.ec`, instantiated four times:
+
+- `XtM.ec` reproves Theorem 1 as an instance. The old standalone proof is replaced.
+- `XtMXor.ec`: aggregated tags t₁ ⊕ t₂. Same bound as Theorem 1.
+- `XtMWC.ec`: Wegman-Carter tag (a₁+a₂)m + b₁+b₂ over an abstract field, with uniform keys in F². Same bound as Theorem 1, stated against the OT-SUF-CMA-M advantage of the Wegman-Carter MAC itself, exactly as Appendix A.2 does. The 1/|F| bound for that MAC is not formalised. The size issue appears as the assumption of an injective encoding of c₁‖c₂ into F.
+- `XtNM.ec`: nested tags. The theorem is exactly the one in Section 5: `2(δ₂ + min{δ₁ + Adv₁(B₁), Adv₂(B₂)} + Adv_MAC(B₃))`.
+
+The generic theory factors out what all four share. The combiners differ only in how the tag component is built, so Lemma 1 is proven once for an abstract tag function plus a small interface describing how the MAC reduction simulates the tag check with one Verify query. A flag records whether G1 needs to patch the decapsulation of c₂* as well; when it does not, δ₂ drops out of Lemma 1. That flag is what gives XtNM its improved bound: when relying on KEM2, a query (c₁, c₂*, t₁, t₂) that verifies is a forgery on c₁‖c₂*‖t₁ unless it is c* itself, regardless of how c₁ decapsulates, so c₁ can be decapsulated honestly and δ₁ is not paid. Lemma 2 comes from Lemma 1 of the mirror image via a swap wrapper, as before. The README describes the layout and the per-file statements.
+
+**On the todo in Section 5.** The theorem is proven as stated, and the text around it has the KEM indices mixed up. δ₂ is paid in both branches and δ₁ only when relying on KEM1, so the KEM with no correctness error should be KEM2, the one whose tag covers the other tag. With δ₂ = 0 the bound becomes `2(min{δ₁ + Adv₁, Adv₂} + Adv_MAC)`, where each branch carries only the error of the KEM it relies on. The paragraph should therefore say post-quantum KEM1 (ML-KEM) and quantum-vulnerable KEM2 (X25519), which is the opposite of its first sentence but consistent with its "δ₂ = 0".
+
+----------------------------------------------------------------
+[2026-10-08 23:39:01] USER
+----------------------------------------------------------------
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+Summary:
+1. Primary Request and Intent:
+   - Earlier in the session (already completed): formalize Theorem 1 of `paper/main.tex` in EasyCrypt; commit with Claude listed as author; push; explain where full tool-call logs live and export a complete log; commit and push that log.
+   - Most recent request (the current task): "I updated the paper. Please check that the changes reflect your findings. Next I want you to look at the variants proposed in the paper (aggregated tags, Wegman-Carter MACs, and the new Nested variant). Prove these in EasyCrypt." Two parts: (a) review the user's paper edits against the issues I had reported (G1 not simulatable as written; correctness-definition inequality typo); (b) formalize and prove the three variants (XtM' aggregated XOR tags, XtM'' Wegman-Carter, XtNM nested) in EasyCrypt.
+
+2. Key Technical Concepts:
+   - EasyCrypt r2026.09-68-g26b6596 (Alt-Ergo 2.6.0, CVC5 1.0.8, Z3 4.12.6); `easycrypt compile file.ec`; MCP tools `mcp__easycrypt__ec_load/ec_step/ec_try`; same-directory `require Generic` works without `-I` when compiling from repo root.
+   - Nested abstract theories and cloning: `abstract theory XtMGen` containing `KEM`, `Proof`, `Full` (which clones sibling `Proof` twice as `P` and `PM`), `Agg` (which clones `Full` as `F`); instances via `clone import Generic.XtMGen as X.` then `clone X.Full as F with ... proof *.` + `realize`. Beta-reduced goals after clone substitution; `proof name by tactic` and `realize` syntax.
+   - Generic B4 (MAC reduction) interface: ops `mstar, build, qmsg, qtag, side`, flag `fix2 : bool`, axioms `mktag_build`, `check_split`, `query_fresh`; `k2of` op; `accept` op; mirrored interface in `Full` with `mktagB km2 km1 c2 c1 = swtg (mktag km1 km2 c1 c2)`, `swtg` involutive (`swtgK`, `swtg_inj` via `can_inj`).
+   - Lemma bounds with `(if fix2 then Pr[CorrErr K2] else 0%r)`; proving via `have : fix2 \/ !fix2 by smt(); move=> [hfix|hfix]` and `rewrite Pr[mu_eq]`, `Pr[mu_false]` (cannot `case:` or rewrite inside Pr events).
+   - Comments must not contain `*)` sequences like `k2*)` or `t1*)` — use `k*_2`, `t*_1`.
+   - `Ring.Field` clone (`clone import Ring.Field as Fld`), `ring` tactic, `subrr`; `dprod_ll` (iff), `dprod_uni` (implication), `dprod_fu` (iff); `idfun`, `involutive`.
+   - Game-hop structure: G0→G1 (correctness, up-to-bad `nobad`), G1→G2 (B1 to KEM1), G2→G3 (B4 to MAC, `forged` flag, fundamental lemma via two `call (_: V.forged, I)` equivs), G3→G4 OTP (`rnd (fun x => x +^ V.k2s{2}.`1)`), walk back via `RandK(A)`; Lemma 2 by mirror clone + `Swap` wrapper; `maxr`/`minr` for argmax/min.
+   - Cryptographic insight: for plain XtM δ2 is needed in Lemma 1 (query (c1*,c2*,t1*,t2) with t2 valid under Decaps(sk2,c2*).2 ≠ k2m* is accepted but not a forgery); nesting t1 into t2's message lets the KEM2-reliant proof skip patching c1*, removing δ1 from that branch.
+
+3. Files and Code Sections:
+   - `/root/xtm_proof/paper/main.tex` (read via git diff 3b92cf2..HEAD): user's fixes — correctness definition now `\leq \delta`; G1 in Listing 4 now `\uIf{c_1 = c_1^*}{ kslp‖kmlp ← ksl‖kml } \Else{ ← Decaps(sk1,c1) }` and prose explaining reduction cannot query c1*; new Section 5 "A nested variant" with XtNM (t2 ← MAC(kmr, c1‖c2‖t1)) and Theorem `2(δ2 + min{δ1 + Adv1(B1), Adv2(B2)} + Adv_MAC(B3))`, todo "Is this the right order, or do we want δ1=0?". Slips found: line:game1r reads `$\concat{\ksrp \sep \kmrp} \neq \concat{\ksr \sep \kmr}$` (should be `\gets`); prose "but there we overwrite the decapsulated value with the encapsulated value if $c_1 = c_1^*$" should say c2 = c2*; Section 5 intro says KEM2 = ML-KEM, KEM1 = X25519 but then "quantum-vulnerable KEMs have no correctness error (δ2 = 0)" — indices inconsistent (theorem needs the quantum-vulnerable/δ=0 KEM to be KEM2, whose tag covers t1); Appendix A listings (hops-lemma1a, hops-lemma1b) still use the old G1 form (reject when c_i = c_i* ∧ decaps ≠ k_i*).
+   - `/root/xtm_proof/easycrypt/Generic.ec` (new, 1167 lines, compiles, no admits): `abstract theory XtMGen` with key material (`key`, `+^`, `zero`, xor axioms, `dkey`, `mkey`, `dmkey`, `clone DProd.ProdSampling as PS`), canonical MAC (`msg`, `tag`, `mac`, `VerOracle`, `MAC_Adversary`, `OVer`, `OTSUFCMAM`), `abstract theory KEM` (Scheme, CorrectnessError, CCA_Oracle, Adversary, OCCA, INDCCA), `abstract theory Proof` with parameters:
+     ```
+     type tg. op mktag : mkey -> mkey -> ctxt1 -> ctxt2 -> tg. op fix2 : bool.
+     op mstar : mkey -> ctxt1 -> ctxt2 -> msg. op build : mkey -> ctxt1 -> ctxt2 -> tag -> tg.
+     op qmsg : mkey -> ctxt1 -> ctxt2 -> tg -> msg. op qtag : ... -> tag. op side : ... -> bool.
+     axiom mktag_build km1 km2 c1 c2 : mktag km1 km2 c1 c2 = build km2 c1 c2 (mac km1 (mstar km2 c1 c2)).
+     axiom check_split km1 km2 c1 c2 t : (mktag km1 km2 c1 c2 = t) <=> (mac km1 (qmsg km2 c1 c2 t) = qtag km2 c1 c2 t /\ side km2 c1 c2 t).
+     axiom query_fresh km1 km2s km2' c1 c2 c2s t : (fix2 => c2 = c2s => km2' = km2s) => qmsg km2' c1 c2 t = mstar km2s c1 c2s => qtag km2' c1 c2 t = mac km1 (mstar km2s c1 c2s) => side km2' c1 c2 t => c2 = c2s /\ t = mktag km1 km2s c1 c2s.
+     op accept k1 k2 c1 c2 t = k1 <> None /\ k2 <> None /\ mktag (oget k1).`2 (oget k2).`2 c1 c2 = t.
+     op xtm_decaps sk c = let (c1,c2,t) = c in ... if accept k1 k2 c1 c2 t then Some (...) else None.
+     op k2of sk2 c2s k2s c2 = if fix2 /\ c2 = c2s then Some k2s else decaps2 sk2 c2.
+     ```
+     modules `XtM`, `V`, `O2`, `O3`, `G1`, `G2`, `G3` (cs <- (c1s, c2s, mktag km1 V.k2s.`2 V.c1s V.c2s)), `RandK`, `B1`, `B4` (OB: for c1 = c1s: `if (k2 <> None) { km2 <- (oget k2).`2; v <@ O.verify(qmsg km2 c1 c2 t, qtag km2 c1 c2 t); if (v /\ side km2 c1 c2 t) r <- Some (V.k1s.`1 +^ (oget k2).`1); }`; choose returns `mstar V.k2s.`2 V.c1s V.c2s`; forge sets `V.cs <- (V.c1s, V.c2s, build V.k2s.`2 V.c1s V.c2s t)`); section HOPS (`nobad` = `decaps1 sk1 c1 = Some k1 /\ (fix2 => decaps2 sk2 c2 = Some k2)`, hop0 bound `Pr[Corr1] + (if fix2 then Pr[Corr2] else 0%r)`, hop1, hop2_sim, hop23_a/b, hop2, otp_equiv with `swap{1} [5..6] 3; swap{2} [5..6] 3`, rand_equiv), section LEMMA1 `lemma1`. `abstract theory Full`: params types, decaps1/2, `tg`, `mktag`, `swtg` + `swtgK`, A-interface (`fix2A, mstarA, buildA, qmsgA, qtagA, sideA` + axioms `mktag_buildA, check_splitA, query_freshA`), `op mktagB`, B-interface (`fix2B, mstarB : mkey -> ctxt2 -> ctxt1 -> msg, ...` + axioms `mktag_buildB, check_splitB, query_freshB`), clones `P` and `PM`, `SwapO`/`Swap` (maps c to `(c.`2, c.`1, swtg c.`3)`), `Swap_ll`, section THEOREM with `swap_equiv`, `corr1_swap`, `corr2_swap`, `indcca2_swap`, `lemma2`, `theorem` (bound `2 * (minr (δ1 + (if fix2A then δ2 else 0) + maxr..) (δ2 + (if fix2B then δ1 else 0) + maxr..) + maxr (maxr..) (maxr..))`). `abstract theory Agg`: `encode` + `encode_inj`, group `tadd, tneg, tzero` with `taddC, taddA, tadd0, taddN`, `ctag` with `ctag_mac k1 k2 m : ctag k1 k2 m = tadd (mac k1 m) (mac k2 m)`, lemmas `tsubK`, `tsub_eq`, `clone Full as F` with `tg <- tag`, `mktag <- fun km1 km2 c1 c2 => ctag km1 km2 (encode c1 c2)`, `swtg <- idfun`, fix2A/fix2B true, qtag = `tadd t (tneg (mac km (encode c1 c2)))`, side true, realized as listed in analysis.
+   - `/root/xtm_proof/easycrypt/XtM.ec` (rewritten, 117 lines): `clone import Generic.XtMGen as X.`; types, decaps, `encode`, `encode_inj`; `clone X.Full as F with type tg <- tag * tag, mktag <- (mac km1 (encode c1 c2), mac km2 (encode c1 c2)), swtg <- fun t => (t.`2, t.`1), fix2A/B true, mstar = encode, build = (t, mac km2 (encode c1 c2)), qtag = t.`1, side = mac km2 (encode c1 c2) = t.`2 ... proof *.` with `realize swtgK by move=> [t1 t2]. realize mktag_buildA by done. realize check_splitA by move=> km1 km2 c1 c2 [t1 t2] /#. realize query_freshA by smt(encode_inj). realize mktag_buildB by done. realize check_splitB by move=> km2 km1 c2 c1 [t1 t2]; rewrite /F.mktagB /#. realize query_freshB by rewrite /F.mktagB /=; smt(encode_inj).`; section THEOREM with `lemma theorem1` in paper form (2(δ1 + δ2 + minr(...) + maxr(...))) proven by `have := F.theorem K1 K2 A ... &m. by rewrite /minr /maxr /= /#.`
+   - `/root/xtm_proof/easycrypt/XtMXor.ec` (new, 109 lines): `txor, tzero` with `txorC, txorA, txorK, txor0`; `clone X.Agg as AG with ... op tadd <- txor, op tneg <- idfun, op tzero <- tzero, op ctag <- (fun k1 k2 m => txor (mac k1 m) (mac k2 m)) proof *.` realized (`taddN by move=> x; rewrite /idfun /= txorK`, `ctag_mac by done`); `lemma theorem_xor` same shape as theorem1 with `AG.F.P...`.
+   - `/root/xtm_proof/easycrypt/XtMWC.ec` (new, 129 lines): `clone import Ring.Field as Fld. type fe = Fld.t. op dfe` + `dfe_ll/uni/fu`; `clone import Generic.XtMGen as X with type mkey <- fe * fe, op dmkey <- dfe `*` dfe, type msg <- fe, type tag <- fe, op mac <- (fun (k : fe * fe) (m : fe) => k.`1 * m + k.`2) proof dmkey_ll by (rewrite dprod_ll dfe_ll), dmkey_uni by (apply dprod_uni; exact dfe_uni), dmkey_fu by (rewrite dprod_fu dfe_fu).`; `clone X.Agg as AG with ... tadd <- fun x y => x + y, tneg <- fun x => -x, tzero <- zeror, ctag <- fun (k1 k2 : fe*fe) m => (k1.`1 + k2.`1) * m + (k1.`2 + k2.`2) proof *.` realized by `ring` (taddC, taddA, tadd0, ctag_mac) and `realize taddN by move=> x; rewrite subrr.`; `lemma theorem_wc`.
+   - `/root/xtm_proof/easycrypt/XtNM.ec` (new, 139 lines): `encode`, `encode2 : ctxt1 -> ctxt2 -> tag -> msg`, `encode_inj`, `encode2_inj`; `clone X.Full as F with tg <- tag * tag, mktag <- (mac km1 (encode c1 c2), mac km2 (encode2 c1 c2 (mac km1 (encode c1 c2)))), swtg <- idfun, fix2A <- true, mstarA = encode c1 c2, buildA = (t, mac km2 (encode2 c1 c2 t)), qmsgA = encode c1 c2, qtagA = t.`1, sideA = mac km2 (encode2 c1 c2 t.`1) = t.`2, fix2B <- false, mstarB = encode2 c1 c2 (mac km1 (encode c1 c2)), buildB = (mac km1 (encode c1 c2), t), qmsgB = encode2 c1 c2 t.`1, qtagB = t.`2, sideB = mac km1 (encode c1 c2) = t.`1 proof *.` realized (`query_freshB by rewrite /F.mktagB /idfun /=; smt(encode2_inj)` etc.); `lemma theorem_xtnm` with bound `2 * (δ2 + minr (δ1 + maxr(KEM1 advs)) (maxr(KEM2 advs)) + maxr (maxr MAC) (maxr MAC))`.
+   - `/root/xtm_proof/easycrypt/README.md` (rewritten): table of five files, check command `for f in Generic XtM XtMXor XtMWC XtNM; do easycrypt compile easycrypt/$f.ec || break; done`, description of the generic proof/interface, statements of theorem1 and theorem_xtnm, modelling choices (incl. WC MAC information-theoretic bound not formalised, encoding into field = size remark), relation to paper's games (revised G1; appendix listings still old form; XtNM δ1 explanation), not formalised: running time and query counts.
+   - `/root/xtm_proof/llm/export_full.sh` and `llm/conversation_full.txt` (committed in 3b92cf2 earlier).
+   - Scratch test files in `/tmp/claude-0/-root-xtm-proof/a4d87c84-71e0-4681-82ee-cd8a28dcce49/scratchpad/nest/` (Gen.ec, Inst.ec) verifying nested cloning.
+
+4. Errors and fixes:
+   - Comment terminators `k2*)` (Generic.ec line 314) and `t1*)` (XtNM.ec line 18) closed comments → rewrote as `k*_1 (k*_2)` and `(c*_1, t*_1)`.
+   - `case: fix2 => hfix` → "nothing to rewrite" (cannot rewrite inside Pr) → replaced with `have : fix2 \/ !fix2 by smt(). move=> [hfix | hfix].` plus `have -> : Pr[...] = Pr[...]` via `rewrite Pr[mu_eq] // /#`, then `rewrite h2e; smt()` and `rewrite Pr[mu_false]; smt()`.
+   - hop2_sim oracle proof "nothing to introduce" → restructured as described (case on c{2}, `->>`, `pose k2`, instantiate `check_split` and `query_fresh`, `smt()`).
+   - swap_equiv `case: (c{1})` "cannot find an occurence" → `case: (c{2})`.
+   - Agg realize proofs "nothing to rewrite" (goals already beta-reduced, mktag_buildA needs no taddC) → new one-liner realizes (see above).
+   - XtMWC `realize taddN by move=> x /=; ring` → "conclusion must be an equation" → `realize taddN by move=> x; rewrite subrr.`
+   - Earlier: `/export` lacks commands → wrote export_full.sh; project dir escaping needed `sed 's/[^A-Za-z0-9]/-/g'` (underscore also escaped).
+
+5. Problem Solving:
+   - Confirmed paper fixes match earlier findings; found remaining slips (listed in §3). Answered the Section 5 todo: the theorem as stated is proven; its benefit requires the KEM with no correctness error to be KEM2 (the one whose tag t2 covers t1), giving 2(min{δ1 + Adv1, Adv2} + Adv_MAC) when δ2 = 0; the intro text's indices (KEM2 = ML-KEM, KEM1 = X25519) contradict "δ2 = 0".
+   - Chose generic-theory refactor over per-variant copies; all four constructions proven as instances; clean rebuild of all five files succeeded (exit 0 each, ~10 s total, zero admits).
+   - Not formalised: information-theoretic 1/|F| bound of the WC MAC, running times, query counts.
+
+6. All user messages:
+   - "please commit (list yourself as the author)"
+   - "push it"
+   - "The exported conversation is lacking full commands, where can I find the commands you ran and how do I export a more complete log to the file?"
+   - "Please commit and push the full log"
+   - "I updated the paper. Please check that the changes reflect your findings. Next I want you to look at the variants proposed in the paper (aggregated tags, Wegman-Carter MACs, and the new Nested variant). Prove these in EasyCrypt."
+
+7. Pending Tasks:
+   - Deliver the final recap to the user: (a) paper review results and the slips found; (b) the variant proofs (files, how to check, theorem shapes, modelling notes, what is not formalised). No commit was requested for this round; git shows `M easycrypt/README.md`, `M easycrypt/XtM.ec`, `?? easycrypt/Generic.ec`, `?? easycrypt/XtMWC.ec`, `?? easycrypt/XtMXor.ec`, `?? easycrypt/XtNM.ec` uncommitted.
+
+8. Current Work:
+   The last action was a clean rebuild after deleting `.eco` caches: `Generic exit=0, XtM exit=0, XtMXor exit=0, XtMWC exit=0, XtNM exit=0`, real 10.05 s, `grep -c admit` found none. README.md had just been rewritten. All formalization work for the variants is complete and verified; only the closing message to the user remains.
+
+9. Optional Next Step:
+   Write the final user-facing recap (text only, no further tool calls needed) covering: paper changes confirmed (correctness ≤ δ, revised G1) plus the slips (`\neq` at line:game1r, "if c1 = c1*" in the c2 prose, Section 5 index mismatch with δ2 = 0 and the answer to the todo, Appendix A listings still showing the old G1); the new file layout (Generic.ec + XtM.ec, XtMXor.ec, XtMWC.ec, XtNM.ec), the check command, the proven bounds (Theorem 1 shape for XtM/XtM'/XtM''; `2(δ2 + min{δ1 + Adv1, Adv2} + Adv_MAC)` for XtNM), the WC caveat (bound w.r.t. OT-SUF-CMA-M of the WC MAC; 1/|F| not formalised), and that nothing is committed yet.
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /root/.claude/projects/-root-xtm-proof/a4d87c84-71e0-4681-82ee-cd8a28dcce49.jsonl
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+----------------------------------------------------------------
+[2026-10-09 08:35:51] USER
+----------------------------------------------------------------
+<local-command-caveat>The command below was run directly in Claude Code, not sent to you as a request, and its output goes straight to the user. It's recorded here as context for later messages.</local-command-caveat>
+
+----------------------------------------------------------------
+[2026-10-09 08:35:51] USER
+----------------------------------------------------------------
+<command-name>/export</command-name>
+            <command-message>export</command-message>
+            <command-args>llm/conversation.txt</command-args>
+
+----------------------------------------------------------------
+[2026-10-09 08:35:51] USER
+----------------------------------------------------------------
+<local-command-stdout>Conversation exported to: /root/xtm_proof/llm/conversation.txt</local-command-stdout>
+
+----------------------------------------------------------------
+[2026-10-09 08:43:24] USER
+----------------------------------------------------------------
+please commit and push
+
+[2026-10-09 08:43:32] ASSISTANT
+Committing the variant proofs plus the exported logs, then pushing.
+
+[2026-10-09 08:43:34] Bash(git status --short && git log -3 --format='%h %an <%ae> %s')
+  ⎿   M easycrypt/README.md
+      M easycrypt/XtM.ec
+      M llm/conversation_full.txt
+       ... (7 more lines)
+
+[2026-10-09 08:43:43] Bash(git ls-files llm && git check-ignore -v llm/conversation.txt; ls -la llm && git -c log.showSignature…)
+  ⎿  llm/conversation.txt
+     llm/conversation_full.txt
+     llm/export_full.sh
+       ... (11 more lines)
+
+[2026-10-09 08:43:52] Bash(head -20 llm/export_full.sh && git diff --stat)
+  ⎿  #!/usr/bin/env bash
+     # Render a Claude Code session transcript (JSONL) as a complete plain-text log:
+     # every user message, assistant message, tool call with its full input, and
+       ... (21 more lines)
+
+[2026-10-09 08:43:59] Bash(llm/export_full.sh && git add -A && git status --short && git diff --cached --stat | tail -1)
+  ⎿  wrote llm/conversation_full.txt (10421 lines) from /root/.claude/projects/-root-xtm-proof/a4d87c84-71e0-4681-82ee-cd8a28dcce49.jsonl
+     A  easycrypt/Generic.ec
+     M  easycrypt/README.md
+       ... (6 more lines)
+
+[2026-10-09 08:44:12] Bash(git -c user.name='Claude Fable 5.1' -c user.email='noreply@anthropic.com' commit -q -F - <<'EOF')
+  ⎿  5924ccd Claude Fable 5.1 Prove the XtM variants in EasyCrypt: aggregated tags, Wegman-Carter, nested
+     To github.com/[REDACTED]
+        4494ce2..5924ccd  main -> main
+
+[2026-10-09 08:44:25] ASSISTANT
+Committed and pushed as `5924ccd` on `main`, authored by Claude Fable 5.1, to `github.com/[REDACTED]`.
+
+The commit contains:
+
+- **New** `easycrypt/Generic.ec`, `XtMXor.ec`, `XtMWC.ec`, `XtNM.ec`.
+- **Rewritten** `easycrypt/XtM.ec` as an instance of the generic proof, and `easycrypt/README.md`.
+- **Refreshed** `llm/conversation_full.txt`, regenerated from the session transcript so it includes this round. The abbreviated `/export` file you wrote to `llm/conversation.txt` was unchanged compared with the tracked version, so it is not in the diff.
+
+The commit message records the file-to-result mapping and the proven bounds. The paper slips listed in my previous message are not touched, since the commit only covers the EasyCrypt side.
+
+----------------------------------------------------------------
+[2026-10-09 08:45:16] USER
+----------------------------------------------------------------
+If I run the export command, the old conversation gets overwritten. Can you export and append the new part instead?
+
+[2026-10-09 08:45:29] Bash(wc -l llm/conversation.txt && head -5 llm/conversation.txt && echo ... && tail -5 llm/conversation.t…)
+  ⎿  1095 llm/conversation.txt
+      ▐▛███▛█   Claude Code v2.1.294
+     ▝▜██████▀  Fable 5.1 · Claude Team
+       ... (11 more lines)
+
+[2026-10-09 08:45:53] Bash(sed -n 20,80p llm/conversation.txt; echo ======; grep -n '⎿' llm/conversation.txt | head -5; echo ==…)
+  ⎿    via Lemma 1 (games G0..G7) and a symmetric Lemma 2. Before designing the
+       EasyCrypt development, I'll check some stdlib details—product sampling,
+       maxr/minr, oracle-restriction syntax, and up-to-bad call behavior. · summary
+       ... (709 more lines)
+
+[2026-10-09 08:46:26] Bash(grep -n '^> ' llm/conversation.txt | head -3; grep -oE '^\[[0-9-]+ [0-9:]+\] (USER|ASSISTANT|TOOL CA…)
+  ⎿  [2026-10-09 08:43:43] TOOL RESULT
+     [2026-10-09 08:43:52] TOOL CALL
+     [2026-10-09 08:43:52] TOOL RESULT
+       ... (1 more lines)
+
+[2026-10-09 08:46:36] Bash(grep -n -B1 -A1 'please commit\|list yourself' llm/conversation.txt | head -12; grep -n 'Called easy…)
+  ⎿  17:  Ran 3 shell commands (ctrl+o to expand)
+     24:  Ran 2 shell commands (ctrl+o to expand)
+     31:  Called easycrypt 2 times, ran 3 shell commands (ctrl+o to expand)
+
+[2026-10-09 08:46:45] Bash(sed -n 6,19p llm/conversation.txt)
+  ⎿  ❯ Please formalize the proof in Theorem 1 (paper/main.tex) in EasyCrypt         
+     
+     ● I'll start by reading the paper and looking at what EasyCrypt material already
+       ... (10 more lines)
+
+[2026-10-09 08:47:13] Bash(cat > llm/export_full.sh <<'EOF')
+  ⎿  syntax ok
+
+[2026-10-09 08:47:42] Bash(python3 - <<'EOF')
+  ⎿    File "<stdin>", line 26
+         since=""")
+                  ^
+       ... (44 more lines)
+
+[2026-10-09 08:47:53] Bash(python3 - <<'PYEOF')
+  ⎿  appended 1038 lines (records after 2026-10-09T08:43:52) to llm/conversation_full.txt from /root/.claude/projects/-root-xtm-proof/a4d87c84-71e0-4681-82ee-cd8a28dcce49.jsonl
+     ---------------------------------------
+     [2026-10-08 16:06:24] USER
+       ... (16 more lines)
+  ⎿  appended 1038 lines (records after 2026-10-09T08:43:52) to llm/conversation_full.txt from /root/.claude/projects/-root-xtm-proof/a4d87c84-71e0-4681-82ee-cd8a28dcce49.jsonl
+     ---------------------------------------
+     [2026-10-08 16:06:24] USER
+       ... (16 more lines)
+  ⎿  appended 1038 lines (records after 2026-10-09T08:43:52) to llm/conversation_full.txt from /root/.claude/projects/-root-xtm-proof/a4d87c84-71e0-4681-82ee-cd8a28dcce49.jsonl
+     ---------------------------------------
+     [2026-10-08 16:06:24] USER
+       ... (16 more lines)
+
+[2026-10-09 08:48:03] Bash(printf '\n%s\n%s\n%s\n' "================================================================" "The buil…)
+  ⎿  appended 612 lines (records after 2026-10-08T17:34:39) to llm/conversation.txt from /root/.claude/projects/-root-xtm-proof/a4d87c84-71e0-4681-82ee-cd8a28dcce49.jsonl
+     1121:please commit (list yourself as the author)
+     1152:push it
+       ... (14 more lines)
+
+[2026-10-09 08:48:13] ASSISTANT
+Done. Both logs now contain the new part, and the export script can append from now on.
+
+**What happened with `/export`.** It stops at the first context compaction, so the file it wrote was byte-identical to the version already committed. Nothing was lost, but the new material was never in `llm/conversation.txt`. The session transcript JSONL under `~/.claude/projects/` always has the whole session, so the script can recover it.
+
+**Script changes** in `llm/export_full.sh`:
+
+- `-a` appends only the records newer than the last timestamp in the output file, instead of overwriting.
+- `-since 2026-10-08T17:34:39` is the same with an explicit cut-off, for extending a file that has no timestamps, such as one written by `/export`.
+- `-brief` renders in the style of `/export`: messages in full, one line per tool call, the first three lines of each result. Its default output is `llm/conversation.txt`.
+
+**What I ran.**
+
+```
+llm/export_full.sh -a                                   # full log: appended the new records
+llm/export_full.sh -brief -since 2026-10-08T17:34:39    # brief log: appended everything after the first compaction
+```
+
+The brief file has a separator line explaining where the `/export` content ends and the appended part begins. The default full mode still produces the same output as before for the already-exported part. I checked that with a diff.
+
+From now on, after a session, use `llm/export_full.sh -a` for the full log and `llm/export_full.sh -a -brief` for the brief one. Neither overwrites. The three changed files under `llm/` are uncommitted.
+
+----------------------------------------------------------------
+[2026-10-09 08:52:27] USER
+----------------------------------------------------------------
+commit and push
